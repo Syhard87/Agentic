@@ -59,10 +59,12 @@ jobs:
         run: |
           git config user.name "ml-pipeline-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          STATUS=$(python -c "import json;print(json.load(open('reports/runs/latest.json'))['status'])")
+          if [ "$STATUS" = "rien_a_faire" ]; then echo "Aucun nouveau lot : rien à publier"; exit 0; fi
           git add -A data models reports
           if git diff --cached --quiet; then echo "Rien à publier"; exit 0; fi
           VERSION=$(python -c "import json;print(json.load(open('reports/runs/latest.json')).get('version','-'))")
-          git commit -m "pipeline: modèle ${VERSION} (run ${{ github.run_number }})"
+          git commit -m "pipeline: ${STATUS} ${VERSION} (run ${{ github.run_number }})"
           git push
 
       # Redéploiement explicite si un hook est configuré (Settings > Secrets > RENDER_DEPLOY_HOOK).
