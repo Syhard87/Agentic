@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estimation immobilière — Seine-et-Marne</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#dde1e8; --bg:#f6f7f9; --accent:#1f5fbf; --ok:#1c7c4a; --warn:#a15c00; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin: 0 0 16px; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius: 10px; padding: 22px; }
+  label { display:block; font-size:.88rem; color:var(--muted); margin: 12px 0 4px; }
+  input, select { width:100%; padding: 9px 10px; border:1px solid var(--line); border-radius:6px; font: inherit; background:#fff; }
+  .row { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .seg { display:flex; gap:8px; }
+  .seg label { flex:1; margin:0; border:1px solid var(--line); border-radius:6px; padding:9px; text-align:center; cursor:pointer; color:var(--ink); }
+  .seg input { display:none; }
+  .seg input:checked + span { font-weight:600; color: var(--accent); }
+  .seg label:has(input:checked) { border-color: var(--accent); background:#eef4fd; }
+  button { margin-top: 18px; width:100%; padding: 11px; border:0; border-radius:6px; background:var(--accent); color:#fff; font: inherit; font-weight:600; cursor:pointer; }
+  button.secondary { background:#fff; color:var(--accent); border:1px solid var(--accent); }
+  .price { font-size: 2.2rem; font-weight: 700; margin: 4px 0; font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  .err { color:#b42318; }
+  table { width:100%; border-collapse: collapse; font-size:.9rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align:left; padding: 6px 4px; border-bottom:1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  td.n { text-align:right; }
+  pre { background:#10151f; color:#d7dde8; padding:12px; border-radius:6px; font-size:.75rem; max-height: 280px; overflow:auto; white-space: pre-wrap; }
+  .badge { display:inline-block; padding: 2px 8px; border-radius: 99px; background:#eef4fd; color: var(--accent); font-size:.8rem; font-weight:600; }
+  #terrain-field[hidden] { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Estimation immobilière — Seine-et-Marne (77)</h1>
+  <p class="sub">Modèle entraîné sur les ventes DVF 2021-2025. Version servie :
+    <span class="badge">{{ bundle.version }}</span> · prix actualisés au {{ bundle.data_info.indice_dernier_trimestre }}</p>
+
+  <div class="grid">
+    <form class="card" method="post">
+      <h2>Votre bien</h2>
+      <div class="seg">
+        {% for t in ["Maison", "Appartement"] %}
+        <label><input type="radio" name="type_local" value="{{ t }}" {% if form.get('type_local', 'Maison') == t %}checked{% endif %}><span>{{ t }}</span></label>
+        {% endfor %}
+      </div>
+      <label for="commune">Commune</label>
+      <select id="commune" name="code_commune" required>
+        {% for c in communes %}
+        <option value="{{ c.code }}" {% if form.get('code_commune') == c.code %}selected{% endif %}>{{ c.nom }} ({{ c.cp }})</option>
+        {% endfor %}
+      </select>
+      <div class="row">
+        <div><label for="surface">Surface habitable (m²)</label>
+          <input id="surface" name="surface_reelle_bati" type="number" min="9" max="400" step="1" value="{{ form.get('surface_reelle_bati', 90) }}" required></div>
+        <div><label for="pieces">Pièces principales</label>
+          <input id="pieces" name="nombre_pieces_principales" type="number" min="1" max="12" step="1" value="{{ form.get('nombre_pieces_principales', 4) }}" required></div>
+      </div>
+      <div class="row">
+        <div id="terrain-field"><label for="terrain">Terrain (m²)</label>
+          <input id="terrain" name="surface_terrain" type="number" min="0" max="20000" step="10" value="{{ form.get('surface_terrain', 400) }}"></div>
+        <div><label for="dep">Dépendances (cave, garage…)</label>
+          <input id="dep" name="nb_dependances" type="number" min="0" max="5" step="1" value="{{ form.get('nb_dependances', 0) }}"></div>
+      </div>
+      <button type="submit">Estimer le prix</button>
+    </form>
+
+    <div class="card">
+      <h2>Estimation</h2>
+      {% if error %}<p class="err">{{ error }}</p>{% endif %}
+      {% if result %}
+        <div class="price">{{ "{:,.0f}".format(result.prix_estime).replace(",", " ") }} €</div>
+        <p class="muted">soit {{ "{:,.0f}".format(result.prix_m2).replace(",", " ") }} €/m² à {{ result.commune }}<br>
+        Fourchette usuelle : {{ "{:,.0f}".format(result.fourchette[0]).replace(",", " ") }} € –
+        {{ "{:,.0f}".format(result.fourchette[1]).replace(",", " ") }} €<br>
+        Modèle : {{ result.modele }} ({{ result.version }})</p>
+      {% elif not error %}
+        <p class="muted">Renseignez le formulaire pour obtenir une estimation.</p>
+      {% endif %}
+
+      <h2 style="margin-top:24px">Performance (jeu de test)</h2>
+      <table>
+        <tr><th>Type</th><th>Modèle</th><th class="n">MAE</th><th class="n">R²</th></tr>
+        {% for t, m in bundle.metrics.items() %}
+        <tr><td>{{ t }}</td><td>{{ m.modele_retenu }}</td>
+          <td class="n">{{ "{:,.0f}".format(m.test.mae).replace(",", " ") }} €</td><td class="n">{{ "%.3f"|format(m.test.r2) }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2>Pipeline MLOps</h2>
+    <p class="muted">Déposez un lot dans <code>data/incoming/</code> puis relancez : contrôles qualité → réentraînement →
+      évaluation vs modèle en production → artefact versionné → mise à jour du modèle servi.</p>
+    <div class="row">
+      {% if needs_token %}<input id="token" type="password" placeholder="Jeton admin">{% endif %}
+      <button type="button" class="secondary" onclick="runPipeline(false)">Relancer le pipeline</button>
+      <button type="button" class="secondary" onclick="runPipeline(true)">Forcer le réentraînement</button>
+    </div>
+    <p id="status" class="muted"></p>
+    <pre id="log" hidden></pre>
+  </div>
+</main>
+<script>
+  const terrain = document.getElementById('terrain-field');
+  function syncType() {
+    const t = document.querySelector('input[name=type_local]:checked').value;
+    terrain.hidden = t !== 'Maison';
+  }
+  document.querySelectorAll('input[name=type_local]').forEach(r => r.addEventListener('change', syncType));
+  syncType();
+
+  async function runPipeline(force) {
+    const tok = document.getElementById('token');
+    const r = await fetch('/api/pipeline/run' + (force ? '?force=1' : ''), {
+      method: 'POST', headers: tok ? {'X-Admin-Token': tok.value} : {}});
+    const j = await r.json();
+    document.getElementById('status').textContent = 'Pipeline : ' + (j.statut || j.erreur);
+    if (r.ok) poll();
+  }
+  async function poll() {
+    const r = await fetch('/api/pipeline/status');
+    const j = await r.json();
+    const log = document.getElementById('log');
+    log.hidden = false;
+    log.textContent = j.log.join('\n');
+    log.scrollTop = log.scrollHeight;
+    if (j.running) { setTimeout(poll, 1500); return; }
+    const s = j.dernier_run || {};
+    document.getElementById('status').textContent =
+      `Terminé : ${s.status} — version servie ${j.version_servie}. Rechargez la page pour voir les nouvelles métriques.`;
+  }
+</script>
+</body>
+</html>

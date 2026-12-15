@@ -1,0 +1,48 @@
+{
+  "batches": [
+    {
+      "batch": "v1_dvf_77_2021_2025",
+      "source_file": "v1_dvf_77_2021_2025.csv.gz",
+      "sha256": "3707aa6c62a30a3e",
+      "ingested_at": "2026-12-15T08:24:59+00:00",
+      "quality": {
+        "batch": "v1_dvf_77_2021_2025",
+        "n_rows": 84686,
+        "n_valid": 84685,
+        "n_quarantined": 1,
+        "reasons": {
+          "id_manquant": 0,
+          "date_invalide": 0,
+          "type_inconnu": 0,
+          "prix_manquant_ou_negatif": 0,
+          "surface_manquante_ou_nulle": 1,
+          "pieces_invalides": 1,
+          "terrain_negatif": 0,
+          "hors_departement": 0,
+          "coordonnees_hors_zone": 0,
+          "doublon_dans_lot": 0
+        },
+        "missing_rate": {
+          "id_mutation": 0.0,
+          "date_mutation": 0.0,
+          "type_local": 0.0,
+          "valeur_fonciere": 0.0,
+          "surface_reelle_bati": 0.0,
+          "nombre_pieces_principales": 0.0,
+          "surface_terrain": 0.0,
+          "nb_dependances": 0.0,
+          "code_postal": 0.0,
+          "code_commune": 0.0,
+          "nom_commune": 0.0,
+          "longitude": 0.01,
+          "latitude": 0.01
+        },
+        "warnings": [],
+        "accepted": true,
+        "date_min": "2021-01-04",
+        "date_max": "2025-12-31"
+      },
+      "status": "accepted"
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+# Estimation immobilière — Seine-et-Marne (77)
+
+Moteur d'estimation du prix de vente d'une maison ou d'un appartement, entraîné sur
+les **Demandes de Valeurs Foncières (DVF)** 2021-2025. Le pipeline est **automatisé** :
+déposer un nouveau lot de données suffit à relancer qualité → réentraînement →
+évaluation → artefact versionné → redéploiement.
+
+## Zone choisie : Seine-et-Marne (77)
+
+- Les deux types de biens y sont bien représentés : **52 000 maisons** et
+  **32 600 appartements** vendus. C'est indispensable pour entraîner deux modèles
+  séparés, alors que Paris compte très peu de maisons.
+- Le marché est très hétérogène : périurbain cher à l'ouest (Marne-la-Vallée,
+  Chelles), rural et moins cher à l'est. La géographie est donc un vrai enjeu de
+  modélisation.
+- Le volume (~85 000 ventes) reste raisonnable : un entraînement complet prend
+  ~10 s, ce qui convient à une CI.
+
+## Démarrage rapide
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+make data       # télécharge DVF 77 (2021-2025) -> lot v1 dans data/incoming/
+make pipeline   # qualité -> entraînement -> évaluation -> artefact -> mise en prod
+make app        # http://localhost:5000
+```
+
+> Le dépôt contient déjà le lot v1 ingéré et le modèle `v001` en production :
+> `make app` fonctionne directement après `pip install`.
+
+## Structure
+
+```
+src/
+  config.py      zone, chemins, schéma d'un lot, règles d'outliers, seuils
+  dvf.py         téléchargement DVF + agrégation des mutations (1 ligne = 1 vente)
+  ingest.py      ÉTAPE 1 : détection des lots dans data/incoming/, manifeste
+  quality.py     ÉTAPE 2 : schéma, manquants, valeurs invalides, doublons, dérive
+  features.py    ÉTAPE 3 : outliers, indice de prix, prix/m² de référence, split
+  train.py       ÉTAPES 3-4 : baseline / Random Forest / Gradient Boosting, métriques
+  registry.py    ÉTAPES 5-6 : artefact versionné, promotion, historique
+  pipeline.py    orchestrateur (CLI)
+app/             Flask : formulaire, API JSON, bouton « Relancer le pipeline »
+scripts/
+  build_base.py      construit le lot v1 (DVF)
+  generate_batch.py  génère un lot synthétique (v2, v3…) pour la phase B
+  eda.py             analyse exploratoire -> reports/eda.md + figures
+data/
+  incoming/   zone de dépôt surveillée (déclencheur)
+  batches/    lots acceptés = données d'entraînement
+  quarantine/ lignes rejetées par les contrôles qualité
+  manifest.json  traçabilité des lots (hash, rapport qualité)
+models/
+  registry/vNNN/  bundle.joblib + metrics.json
+  current.json    version servie   ·   history.json  historique des runs
+reports/
+  eda.md, figures/   EDA
+  runs/              logs + résumé JSON/Markdown de chaque exécution du pipeline
+.github/workflows/pipeline.yml   CI : déclenchement automatique
+```
+
+## Données et prétraitement
+
+**Source :** [DVF géolocalisées](https://files.data.gouv.fr/geo-dvf/latest/csv/)
+(data.gouv.fr), département 77, années 2021 à 2025.
+
+**Agrégation des mutations** (`src/dvf.py`) : dans DVF, une vente peut s'étaler sur
+plusieurs lignes (parcelles, lots, dépendances), alors que `valeur_fonciere` est le
+prix **total** de la vente. Les règles appliquées :
+
+- on garde `nature_mutation == "Vente"` ;
+- on ne garde que les mutations contenant **exactement un** logement (Maison ou
+  Appartement). Ce critère écarte ~2 700 ventes multi-logements, dont le prix ne
+  peut pas être attribué à un seul bien ;
+- on exclut les mutations qui contiennent aussi un local commercial ou industriel ;
+- les dépendances (cave, garage) sont comptées. Le terrain est la somme des
+  parcelles distinctes, et il est mis à 0 pour un appartement, car la parcelle de
+  la copropriété n'est pas privative.
+
+**Règles d'outliers** (`config.RULES`, appliquées à chaque entraînement) :
+
+| Règle | Seuil |
+|---|---|
+| Prix | 15 k€ – 3 M€ |
+| Surface | Appartement 10–250 m², Maison 20–400 m² |
+| Pièces | 1 – 12 |
+| Terrain | ≤ 20 000 m² |
+| Prix au m² | 300 – 12 000 €/m², puis rognage des 1 % extrêmes par type |
+| Coordonnées manquantes (1 %) | remplacées par le centroïde de la commune |
+
+**Actualisation des prix :** les prix de 2021 et de 2025 ne sont pas comparables
+(pic en 2022, puis baisse). Chaque prix est donc ramené au dernier trimestre
+connu, à l'aide d'un indice trimestriel par type de bien :
+- les **indices Notaires-INSEE**, si le fichier `data/external/insee_indices.csv`
+  est fourni (colonnes `trimestre` au format `2024Q3`, `type_local`, `indice`) ;
+- sinon, un indice calculé à partir de DVF : médiane trimestrielle du prix au m²,
+  lissée sur 4 trimestres.
+
+**Features :** surface, nombre de pièces, surface par pièce, log(terrain),
+dépendances, latitude/longitude, **prix au m² de référence de la commune et du
+code postal** (encodage cible lissé, calculé sur le train uniquement) et nombre de
+ventes dans la commune.
+
+**Split :** aléatoire, 80/20, déterministe par hash de `id_mutation`. Une vente reste
+toujours dans le même ensemble quand on ajoute des lots, ce qui permet de comparer
+honnêtement l'ancien et le nouveau modèle sur les mêmes ventes de test.
+
+## Modélisation et métriques (v001, jeu de test)
+
+Il y a un modèle par type de bien. La cible est log(prix actualisé). Le meilleur
+candidat est choisi sur un jeu de validation interne au train ; à 1 % de RMSE près,
+le Gradient Boosting est préféré au Random Forest, car son artefact est environ
+30 fois plus léger. Les métriques ci-dessous sont en € au prix de la date de vente.
+
+| Type | Modèle | RMSE | MAE | R² |
+|---|---|---|---|---|
+| Maison | baseline linéaire | 83 656 € | — | 0,637 |
+| Maison | Gradient Boosting | 75 841 € | 51 391 € | **0,701** |
+| Appartement | baseline linéaire | 41 903 € | — | 0,654 |
+| Appartement | Gradient Boosting | 31 287 € | 21 574 € | **0,807** |
+
+Le détail complet se trouve dans `models/registry/v001/metrics.json`, et l'EDA dans
+[`reports/eda.md`](reports/eda.md).
+
+## Pipeline automatisé (phase B)
+
+```mermaid
+flowchart LR
+    A[Nouveau lot<br>data/incoming/*.csv] -->|git push| B[GitHub Actions]
+    B --> C[1. Détection]
+    C --> D[2. Contrôles qualité<br>schéma · manquants · outliers]
+    D -->|lignes invalides| Q[(quarantine/)]
+    D --> E[3. Prétraitement +<br>réentraînement]
+    E --> F[4. Évaluation<br>vs baseline et vs modèle en prod]
+    F --> G[5. Artefact versionné<br>models/registry/vNNN]
+    G -->|RMSE ≤ champion +5 %| H[6. Promotion<br>models/current.json]
+    H -->|commit du bot| I[App redéployée<br>rechargement à chaud / Render]
+```
+
+**Déclencheurs :**
+1. **GitHub Actions** (principal) : tout push qui modifie `data/incoming/**` sur `main`.
+   Le workflow peut aussi être lancé à la main depuis l'onglet *Actions*.
+2. **Bouton « Relancer le pipeline »** dans l'app, qui enchaîne les mêmes étapes en
+   tâche de fond.
+3. **CLI** : `make pipeline` (ou `make force` pour réentraîner sans nouveau lot).
+
+**Garde-fous :**
+- un lot dont le schéma est invalide, ou qui contient plus de 10 % de lignes
+  invalides, est rejeté ;
+- un nouveau modèle n'est promu que si sa RMSE ne dépasse pas celle du modèle en
+  production de plus de 5 %, mesurée sur le même jeu de test ;
+- l'app recharge `models/current.json` à chaque requête : elle n'a pas besoin de
+  redémarrer.
+
+### Démontrer la phase B
+
+```bash
+python scripts/generate_batch.py --name v2 --n 4000   # nouvelles ventes datées 2026, +4 %
+git add data/incoming/v2_synthetique.csv
+git commit -m "data: lot v2"
+git push
+```
+
+Ensuite, dans l'onglet **Actions** du dépôt :
+1. le run démarre tout seul ;
+2. son résumé affiche les étapes, leurs durées et le tableau baseline / champion /
+   challenger ;
+3. les logs sont téléchargeables en artefact CI ;
+4. le bot commite le modèle `v002` et le passe en production.
+
+Résultat obtenu lors d'un essai local (le lot v2 contient 1 % de lignes invalides
+injectées volontairement, qui sont mises en quarantaine) :
+
+| | v001 | v002 |
+|---|---|---|
+| RMSE Maison (même test) | 75 628 € | 75 240 € |
+| RMSE Appartement | 31 396 € | 30 986 € |
+| Maison 100 m², 5 p., 500 m² terrain, Fontainebleau | 458 200 € | 470 900 € |
+
+## Déploiement cloud (optionnel)
+
+[Render](https://render.com) : *New → Blueprint →* ce dépôt (le fichier `render.yaml`
+est fourni). Avec `autoDeploy`, chaque commit de modèle publié par le pipeline
+redéploie l'app. Le bouton pipeline est alors protégé par la variable
+`ADMIN_TOKEN`. Pour forcer un redéploiement depuis la CI, ajoute le secret GitHub
+`RENDER_DEPLOY_HOOK`.
+
+## API
+
+```bash
+curl -X POST localhost:5000/api/predict -H 'Content-Type: application/json' \
+  -d '{"type_local":"Maison","code_commune":"77186","surface_reelle_bati":100,
+       "nombre_pieces_principales":5,"surface_terrain":500,"nb_dependances":1}'
+curl localhost:5000/api/model             # version + métriques
+curl -X POST localhost:5000/api/pipeline/run   # relance le pipeline
+curl localhost:5000/api/pipeline/status        # état + logs du dernier run
+```

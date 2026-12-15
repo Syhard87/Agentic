@@ -1,0 +1,75 @@
+name: Pipeline ML — nouvelles données → réentraînement → redéploiement
+
+on:
+  # Déclencheur principal : un nouveau lot poussé dans data/incoming/
+  push:
+    branches: [main]
+    paths: ["data/incoming/**"]
+  # Déclenchement manuel (onglet Actions > Run workflow)
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Réentraîner même sans nouveau lot"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ml-pipeline
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Installation
+        run: pip install -r requirements.txt
+
+      - name: Tests unitaires
+        run: python -m pytest -q
+
+      - name: "Pipeline : ingestion → qualité → entraînement → évaluation → artefact → promotion"
+        run: |
+          python -m src.pipeline run \
+            --trigger "GitHub Actions (${{ github.event_name }}, ${{ github.sha }})" \
+            ${{ inputs.force && '--force' || '' }}
+
+      - name: Résumé du run
+        if: always()
+        run: test -f reports/runs/latest.md && cat reports/runs/latest.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Logs du run (artefact CI)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-run-${{ github.run_number }}
+          path: reports/runs/
+
+      - name: Publication du nouveau modèle (commit)
+        run: |
+          git config user.name "ml-pipeline-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data models reports
+          if git diff --cached --quiet; then echo "Rien à publier"; exit 0; fi
+          VERSION=$(python -c "import json;print(json.load(open('reports/runs/latest.json')).get('version','-'))")
+          git commit -m "pipeline: modèle ${VERSION} (run ${{ github.run_number }})"
+          git push
+
+      # Redéploiement explicite si un hook est configuré (Settings > Secrets > RENDER_DEPLOY_HOOK).
+      # Sans hook, Render (autoDeploy) redéploie de lui-même sur le commit ci-dessus.
+      - name: Redéploiement
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -n "$RENDER_DEPLOY_HOOK" ]; then curl -fsS -X POST "$RENDER_DEPLOY_HOOK"; echo "Redéploiement Render déclenché";
+          else echo "Pas de hook : l'app locale/Render recharge models/current.json au prochain appel"; fi

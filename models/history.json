@@ -1,0 +1,32 @@
+[
+  {
+    "version": "v001",
+    "run_id": "20261215T082459Z",
+    "trigger": "build v1",
+    "promoted": true,
+    "previous": null,
+    "batches": [
+      "v1_dvf_77_2021_2025"
+    ],
+    "test": {
+      "Maison": {
+        "rmse": 75841.0,
+        "mae": 51391.0,
+        "r2": 0.7013,
+        "mape_mediane": 0.1269,
+        "n": 10099
+      },
+      "Appartement": {
+        "rmse": 31287.0,
+        "mae": 21574.0,
+        "r2": 0.8072,
+        "mape_mediane": 0.0922,
+        "n": 6342
+      }
+    },
+    "models": {
+      "Maison": "gradient_boosting",
+      "Appartement": "gradient_boosting"
+    }
+  }
+]

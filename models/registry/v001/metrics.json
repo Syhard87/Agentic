@@ -1,0 +1,102 @@
+{
+  "version": "v001",
+  "models": {
+    "Maison": "gradient_boosting",
+    "Appartement": "gradient_boosting"
+  },
+  "metrics": {
+    "Maison": {
+      "modele_retenu": "gradient_boosting",
+      "validation": {
+        "baseline_lineaire": {
+          "rmse": 81851.0,
+          "mae": 56743.0,
+          "r2": 0.6188,
+          "mape_mediane": 0.1494,
+          "n": 6054
+        },
+        "random_forest": {
+          "rmse": 72745.0,
+          "mae": 49849.0,
+          "r2": 0.6989,
+          "mape_mediane": 0.1263,
+          "n": 6054
+        },
+        "gradient_boosting": {
+          "rmse": 72833.0,
+          "mae": 49800.0,
+          "r2": 0.6982,
+          "mape_mediane": 0.1252,
+          "n": 6054
+        }
+      },
+      "test": {
+        "rmse": 75841.0,
+        "mae": 51391.0,
+        "r2": 0.7013,
+        "mape_mediane": 0.1269,
+        "n": 10099
+      },
+      "test_baseline": {
+        "rmse": 83656.0,
+        "mae": 57963.0,
+        "r2": 0.6366,
+        "mape_mediane": 0.1476,
+        "n": 10099
+      }
+    },
+    "Appartement": {
+      "modele_retenu": "gradient_boosting",
+      "validation": {
+        "baseline_lineaire": {
+          "rmse": 41538.0,
+          "mae": 30047.0,
+          "r2": 0.6773,
+          "mape_mediane": 0.1343,
+          "n": 3785
+        },
+        "random_forest": {
+          "rmse": 32699.0,
+          "mae": 22153.0,
+          "r2": 0.8001,
+          "mape_mediane": 0.0912,
+          "n": 3785
+        },
+        "gradient_boosting": {
+          "rmse": 32220.0,
+          "mae": 22019.0,
+          "r2": 0.8059,
+          "mape_mediane": 0.091,
+          "n": 3785
+        }
+      },
+      "test": {
+        "rmse": 31287.0,
+        "mae": 21574.0,
+        "r2": 0.8072,
+        "mape_mediane": 0.0922,
+        "n": 6342
+      },
+      "test_baseline": {
+        "rmse": 41903.0,
+        "mae": 29712.0,
+        "r2": 0.6542,
+        "mape_mediane": 0.1317,
+        "n": 6342
+      }
+    }
+  },
+  "data": {
+    "n_train": 65971,
+    "n_test": 16441,
+    "date_min": "2021-01-04",
+    "date_max": "2025-12-31",
+    "batches": [
+      "v1_dvf_77_2021_2025"
+    ],
+    "indice_source": "DVF (médiane prix/m² trimestrielle lissée)",
+    "indice_dernier_trimestre": "2025Q4"
+  },
+  "created_at": "2026-12-15T08:25:10+00:00",
+  "size_mb": 1.29
+}

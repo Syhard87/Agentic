@@ -1,0 +1,15 @@
+# Déploiement cloud (optionnel) sur Render : New > Blueprint > ce dépôt.
+# autoDeploy : chaque commit du pipeline (nouveau modèle) redéploie l'app.
+services:
+  - type: web
+    name: estimation-immo-77
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --chdir app app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 300
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: ADMIN_TOKEN
+        generateValue: true
