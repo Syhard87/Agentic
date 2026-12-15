@@ -119,6 +119,25 @@ for t in config.TYPES_LOCAL:
 pd.DataFrame(RESULTS["vif"])
 
 # %% [markdown]
+# ### Matrice de corrélation
+# Corrélation de Pearson entre la cible, log(prix actualisé), et les variables
+# explicatives, sur le train. Elle montre les paires de variables redondantes
+# (qui gonflent le VIF) et les variables les plus liées au prix.
+
+# %%
+RESULTS["correlations"] = {}
+CORR = {}
+for t in config.TYPES_LOCAL:
+    tr = train[train["type_local"] == t]
+    X = pre.transform(tr)
+    X = X.loc[:, X.std() > 0]
+    M = pd.concat([np.log(tr["prix_actualise"]).rename("log_prix").reset_index(drop=True),
+                   X.reset_index(drop=True)], axis=1).corr()
+    CORR[t] = M
+    RESULTS["correlations"][t] = M.round(3).to_dict()
+CORR["Maison"].round(2)
+
+# %% [markdown]
 # ## 4. Modélisation
 # Cible : **log(prix actualisé)**. Les variables sont standardisées, pour que les
 # coefficients soient comparables entre eux et que la pénalité traite toutes les
@@ -308,6 +327,36 @@ ax.set_title("Maisons — Ridge, jeu de test")
 ax.annotate("prédiction parfaite", (600, 600), xytext=(-110, 8), textcoords="offset points", fontsize=9, color=INK)
 fig.tight_layout()
 fig.savefig(OUT / "predit_vs_reel_maison.png")
+plt.close(fig)
+
+# %%
+# Matrice de corrélation (triangle inférieur), maisons et appartements
+from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
+
+CMAP = LinearSegmentedColormap.from_list("bo", ["#1f6bc2", "#ffffff", "#f47230"])
+LAB = {"log_prix": "log(prix)", **LABELS}
+fig, axes = plt.subplots(1, 2, figsize=(13, 6.2), gridspec_kw={"width_ratios": [11, 10]})
+for ax, t in zip(axes, config.TYPES_LOCAL):
+    M = CORR[t]
+    n = len(M)
+    mask = np.triu(np.ones((n, n), dtype=bool), k=1)
+    ax.imshow(np.ma.array(M.values, mask=mask), cmap=CMAP, vmin=-1, vmax=1)
+    for i in range(n):
+        for j in range(i + 1):
+            v = M.values[i, j]
+            lab = "1" if i == j else f"{v:+.2f}".replace("+0.", ".").replace("-0.", "−.")
+            lab = ".00" if abs(v) < 0.005 else lab
+            ax.text(j, i, lab,
+                    ha="center", va="center", fontsize=8, color="white" if abs(v) > 0.6 else INK)
+    names = [LAB[c] for c in M.columns]
+    ax.set_xticks(range(n), names, rotation=45, ha="right", fontsize=9)
+    ax.set_yticks(range(n), names, fontsize=9)
+    ax.grid(False)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    ax.set_title(f"{t}s" if t == "Maison" else "Appartements")
+fig.tight_layout()
+fig.savefig(OUT / "correlations.png")
 plt.close(fig)
 
 # %%
