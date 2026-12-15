@@ -66,3 +66,18 @@ def test_regles_outliers():
     clean, counts = apply_rules(b)
     assert counts["prix_hors_bornes"] == 1 and counts["surface_hors_bornes"] == 1
     assert "prix_m2" in clean
+
+
+def test_rues_recherche_et_codes_postaux():
+    from src.streets import Streets, pretty
+    st = Streets(pd.DataFrame({
+        "code_commune": ["87085", "87085", "87085"], "code_voie": ["0001", "0002", "0003"],
+        "voie": ["Rue de Corgnac", "Boulevard de la Corderie", "Place de la République"],
+        "code_postal": ["87100", "87000", "87000"],
+        "latitude": [45.84, 45.83, 45.83], "longitude": [1.24, 1.25, 1.26], "n_ventes": [38, 20, 50]}))
+    assert st.postal_codes("87085") == ["87000", "87100"]          # le plus fréquent d'abord
+    assert st.find("87085", rue="RUE DE CORGNAC")["code_postal"] == "87100"
+    assert st.find("87085", rue="place de la republique")["voie"] == "Place de la République"  # sans accents
+    assert st.find("87085", rue="corderie")["code_voie"] == "0002"  # saisie partielle, une seule rue
+    assert st.find("87085", rue="rue qui n'existe pas") is None
+    assert pretty("BD DE LA CORDERIE") == "Boulevard de la Corderie"

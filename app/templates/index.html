@@ -36,6 +36,7 @@
   pre { background:#10151f; color:#d7dde8; padding:12px; border-radius:6px; font-size:.75rem; max-height: 280px; overflow:auto; white-space: pre-wrap; }
   .badge { display:inline-block; padding: 2px 8px; border-radius: 99px; background:#eef4fd; color: var(--accent); font-size:.8rem; font-weight:600; }
   #terrain-field[hidden] { display:none; }
+  .hint { font-size:.8rem; }
 </style>
 </head>
 <body>
@@ -55,9 +56,16 @@
       <label for="commune">Commune</label>
       <select id="commune" name="code_commune" required>
         {% for c in communes %}
-        <option value="{{ c.code }}" {% if form.get('code_commune') == c.code %}selected{% endif %}>{{ c.nom }} ({{ c.cp }})</option>
+        <option value="{{ c.code }}" {% if form.get('code_commune') == c.code %}selected{% endif %}>{{ c.nom }} ({{ c.cps|join(', ') }})</option>
         {% endfor %}
       </select>
+      <div class="row">
+        <div><label for="cp">Code postal</label>
+          <select id="cp" name="code_postal" data-value="{{ form.get('code_postal', '') }}"></select></div>
+        <div><label for="rue">Rue <span class="hint">(facultatif, plus précis)</span></label>
+          <input id="rue" name="rue" list="rues" autocomplete="off" placeholder="Tapez le nom de la rue" value="{{ form.get('rue', '') }}">
+          <datalist id="rues"></datalist></div>
+      </div>
       <div class="row">
         <div><label for="surface">Surface habitable (m²)</label>
           <input id="surface" name="surface_reelle_bati" type="number" min="9" max="400" step="1" value="{{ form.get('surface_reelle_bati', 90) }}" required></div>
@@ -81,6 +89,9 @@
         <p class="muted">soit {{ "{:,.0f}".format(result.prix_m2).replace(",", " ") }} €/m² à {{ result.commune }}<br>
         Fourchette usuelle : {{ "{:,.0f}".format(result.fourchette[0]).replace(",", " ") }} € –
         {{ "{:,.0f}".format(result.fourchette[1]).replace(",", " ") }} €<br>
+        Situé : {% if result.localisation.rue %}{{ result.localisation.rue }}, {{ result.localisation.code_postal }} {{ result.commune }}
+        {% elif result.localisation.precision == 'code postal' %}centre du code postal {{ result.localisation.code_postal }}, {{ result.commune }}
+        {% else %}centre de la commune ({{ result.localisation.code_postal }}) — indiquez la rue pour plus de précision{% endif %}<br>
         Modèle : {{ result.modele }} ({{ result.version }})</p>
       {% elif not error %}
         <p class="muted">Renseignez le formulaire pour obtenir une estimation.</p>
@@ -118,6 +129,32 @@
   }
   document.querySelectorAll('input[name=type_local]').forEach(r => r.addEventListener('change', syncType));
   syncType();
+
+  // Code postal et rues de la commune choisie
+  const commune = document.getElementById('commune'), cp = document.getElementById('cp');
+  const rue = document.getElementById('rue'), rues = document.getElementById('rues');
+  let streets = [];
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  async function loadCommune(keep) {
+    const r = await fetch('/api/communes/' + commune.value);
+    const j = r.ok ? await r.json() : {codes_postaux: [], rues: []};
+    streets = j.rues;
+    const want = keep ? cp.dataset.value : '';
+    cp.innerHTML = j.codes_postaux.map((c, i) =>
+      `<option value="${c}" ${(want ? c === want : i === 0) ? 'selected' : ''}>${c}</option>`).join('');
+    cp.disabled = j.codes_postaux.length < 2;
+    rues.innerHTML = streets.map(s => `<option value="${esc(s.voie)}">${esc(s.cp)}</option>`).join('');
+    if (!keep) rue.value = '';
+  }
+  // Une rue choisie fixe le code postal
+  rue.addEventListener('change', () => {
+    const s = streets.find(s => s.voie.toLowerCase() === rue.value.trim().toLowerCase());
+    if (s) cp.value = s.cp;
+  });
+  commune.addEventListener('change', () => loadCommune(false));
+  // un select désactivé n'est pas envoyé : on le réactive juste avant l'envoi
+  document.querySelector('form.card').addEventListener('submit', () => { cp.disabled = false; });
+  loadCommune(true);
 
   async function runPipeline(force) {
     const tok = document.getElementById('token');

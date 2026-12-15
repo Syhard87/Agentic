@@ -28,6 +28,7 @@ BATCHES_DIR = DATA / "batches"      # lots acceptés (= données d'entraînement
 QUARANTINE_DIR = DATA / "quarantine"  # lignes rejetées par les contrôles qualité
 EXTERNAL_DIR = DATA / "external"    # indices INSEE (optionnel)
 INSEE_FILE = EXTERNAL_DIR / "insee_indices.csv"
+STREETS_FILE = EXTERNAL_DIR / f"rues_{DEPARTEMENT}.csv.gz"  # rues DVF -> position, pour l'app
 DATA_MANIFEST = DATA / "manifest.json"
 
 MODELS_DIR = ROOT / "models"

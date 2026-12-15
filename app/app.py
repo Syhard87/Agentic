@@ -2,6 +2,7 @@
 
 - GET  /                     formulaire d'estimation
 - POST /api/predict          API JSON -> prix estimé
+- GET  /api/communes/<code>   codes postaux et rues d'une commune (pour situer le bien)
 - GET  /api/model            version servie + métriques
 - POST /api/pipeline/run     bouton « Relancer le pipeline » (tâche de fond)
 - GET  /api/pipeline/status  état du dernier run + fin du log
@@ -22,7 +23,7 @@ from flask import Flask, abort, jsonify, render_template, request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src import config, registry  # noqa: E402
+from src import config, registry, streets  # noqa: E402
 from src.pipeline import run as run_pipeline  # noqa: E402
 
 app = Flask(__name__)
@@ -45,8 +46,34 @@ def get_bundle():
 
 def communes(bundle):
     c = bundle.preprocessor.communes.reset_index().sort_values("nom_commune")
-    return [{"code": r.code_commune, "nom": r.nom_commune, "cp": r.code_postal}
-            for r in c.itertuples()]
+    st = streets.load()
+    out = []
+    for r in c.itertuples():
+        cps = (st.postal_codes(r.code_commune) if st else []) or [r.code_postal]
+        out.append({"code": r.code_commune, "nom": r.nom_commune, "cp": cps[0], "cps": cps})
+    return out
+
+
+def locate(bundle, code: str, payload: dict) -> dict:
+    """Position du bien : la rue si on la connaît, sinon le code postal, sinon la commune."""
+    com = bundle.preprocessor.communes
+    st = streets.load()
+    cps = (st.postal_codes(code) if st else []) or [str(com.loc[code, "code_postal"])]
+    loc = {"precision": "commune", "code_postal": cps[0], "rue": None, "latitude": None, "longitude": None}
+    cp = str(payload.get("code_postal") or "").strip()
+    if cp:
+        if cp not in cps:
+            raise ValueError(f"Le code postal {cp} n'existe pas pour {com.loc[code, 'nom_commune']} "
+                             f"(codes possibles : {', '.join(cps)})")
+        loc.update(precision="code postal", code_postal=cp)
+    rue, code_voie = str(payload.get("rue") or "").strip(), str(payload.get("code_voie") or "").strip()
+    if rue or code_voie:
+        s = st.find(code, rue=rue, code_voie=code_voie) if st else None
+        if s is None:
+            raise ValueError(f"Rue inconnue à {com.loc[code, 'nom_commune']} : {rue or code_voie}")
+        loc.update(precision="rue", code_postal=s["code_postal"], rue=s["voie"],
+                   latitude=s["latitude"], longitude=s["longitude"])
+    return loc
 
 
 def predict_one(bundle, payload: dict) -> dict:
@@ -60,6 +87,7 @@ def predict_one(bundle, payload: dict) -> dict:
     surface = float(payload["surface_reelle_bati"])
     if surface <= 0:
         raise ValueError("La surface doit être positive")
+    loc = locate(bundle, code, payload)
     row = pd.DataFrame([{
         "type_local": t,
         "surface_reelle_bati": surface,
@@ -67,8 +95,8 @@ def predict_one(bundle, payload: dict) -> dict:
         "surface_terrain": float(payload.get("surface_terrain") or 0) if t == "Maison" else 0.0,
         "nb_dependances": float(payload.get("nb_dependances") or 0),
         "code_commune": code,
-        "code_postal": com.loc[code, "code_postal"],
-        "latitude": None, "longitude": None,
+        "code_postal": loc["code_postal"],
+        "latitude": loc["latitude"], "longitude": loc["longitude"],  # None -> centre de la commune
     }])
     price = float(bundle.predict(row)[0])
     mape = bundle.metrics[t]["test"]["mape_mediane"]
@@ -77,6 +105,7 @@ def predict_one(bundle, payload: dict) -> dict:
         "prix_m2": round(price / surface),
         "fourchette": [round(price * (1 - mape), -3), round(price * (1 + mape), -3)],
         "commune": com.loc[code, "nom_commune"],
+        "localisation": {k: loc[k] for k in ("precision", "code_postal", "rue")},
         "modele": bundle.model_names[t],
         "version": bundle.version,
         "prix_a_date": bundle.data_info["indice_dernier_trimestre"],
@@ -109,6 +138,24 @@ def api_predict():
         return jsonify(predict_one(bundle, request.get_json(force=True)))
     except (ValueError, KeyError, TypeError) as e:
         return jsonify({"erreur": str(e)}), 400
+
+
+@app.get("/api/communes/<code>")
+def api_commune(code):
+    """Codes postaux et rues connues d'une commune (rues issues des ventes DVF)."""
+    bundle = get_bundle()
+    if bundle is None:
+        abort(503)
+    code = str(code).zfill(5)
+    com = bundle.preprocessor.communes
+    if code not in com.index:
+        return jsonify({"erreur": f"Commune inconnue : {code}"}), 404
+    st = streets.load()
+    g = st.for_commune(code) if st else None
+    rues = [] if g is None else [{"code": r.code_voie, "voie": r.voie, "cp": r.code_postal}
+                                 for r in g.itertuples()]
+    cps = (st.postal_codes(code) if st else []) or [str(com.loc[code, "code_postal"])]
+    return jsonify({"commune": com.loc[code, "nom_commune"], "codes_postaux": cps, "rues": rues})
 
 
 @app.get("/api/model")

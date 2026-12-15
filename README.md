@@ -220,12 +220,40 @@ redéploie l'app. Le bouton pipeline est alors protégé par la variable
 `ADMIN_TOKEN`. Pour forcer un redéploiement depuis la CI, ajoute le secret GitHub
 `RENDER_DEPLOY_HOOK`.
 
+## Situer le bien : code postal et rue
+
+Le modèle utilise la position du bien (latitude, longitude) et le prix de
+référence du code postal. Sans précision, l'application place le bien au centre
+de la commune, avec son code postal le plus fréquent. Le formulaire permet de
+choisir **le code postal** (Limoges : 87000, 87100, 87280) et **la rue**, avec
+une liste de suggestions.
+
+Les rues viennent des ventes DVF elles-mêmes : `scripts/build_streets.py` construit
+`data/external/rues_87.csv.gz` (20 382 rues, dont 1 476 à Limoges), avec pour
+chaque rue son code postal et la position médiane des ventes. Ce fichier ne
+contient ni prix ni personne.
+
+Gain mesuré sur les ventes de Limoges du jeu de test (modèle v002) :
+
+| Position donnée au modèle | Appartements : R² | Erreur médiane | Maisons : R² | Erreur médiane |
+|---|---|---|---|---|
+| Centre de la commune, code postal 87100 (avant) | 0,680 | 18,4 % | 0,522 | 17,3 % |
+| Centre de la commune, bon code postal | 0,695 | 17,7 % | 0,558 | 17,1 % |
+| **Centre de la rue, bon code postal** | **0,760** | **14,1 %** | **0,575** | **16,6 %** |
+| Coordonnées exactes de la vente | 0,769 | 13,6 % | 0,578 | 17,0 % |
+
+Exemple, appartement de 65 m², 3 pièces : 51 000 € rue Marcel Madoumier (87100),
+110 100 € rue Montmailler (87000). Les ventes réelles de ces deux rues sont à
+826 et 1 758 €/m².
+
 ## API
 
 ```bash
 curl -X POST localhost:5000/api/predict -H 'Content-Type: application/json' \
   -d '{"type_local":"Maison","code_commune":"87085","surface_reelle_bati":100,
-       "nombre_pieces_principales":5,"surface_terrain":500,"nb_dependances":1}'
+       "nombre_pieces_principales":5,"surface_terrain":500,"nb_dependances":1,
+       "code_postal":"87000","rue":"Rue Montmailler"}'   # code_postal et rue facultatifs
+curl localhost:5000/api/communes/87085    # codes postaux et rues de Limoges
 curl localhost:5000/api/model             # version + métriques
 curl -X POST localhost:5000/api/pipeline/run   # relance le pipeline
 curl localhost:5000/api/pipeline/status        # état + logs du dernier run

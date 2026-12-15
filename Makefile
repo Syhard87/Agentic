@@ -1,12 +1,15 @@
 PY ?= python
 
-.PHONY: install data pipeline force eda batch app test demo
+.PHONY: install data streets pipeline force eda batch app test demo
 
 install:            ## Installe les dépendances
 	$(PY) -m pip install -r requirements.txt
 
 data:               ## Télécharge DVF 77 et dépose le lot v1 dans data/incoming/
 	$(PY) scripts/build_base.py
+
+streets:            ## Construit le référentiel des rues (code postal + position) pour l'app
+	$(PY) scripts/build_streets.py
 
 pipeline:           ## Lance le pipeline (seulement s'il y a de nouveaux lots)
 	$(PY) -m src.pipeline run --trigger make
