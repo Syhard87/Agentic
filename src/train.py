@@ -93,6 +93,7 @@ def train_bundle(train: pd.DataFrame, test: pd.DataFrame, version: str) -> Model
         log.info("[%s] modèle retenu : %s", t, best)
 
     data_info = {
+        "departement": config.DEPARTEMENT, "zone": config.ZONE["nom"],
         "n_train": int(len(train)), "n_test": int(len(test)),
         "date_min": str(pd.to_datetime(train["date_mutation"]).min().date()),
         "date_max": str(pd.to_datetime(pd.concat([train, test])["date_mutation"]).max().date()),

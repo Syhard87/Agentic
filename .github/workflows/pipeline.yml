@@ -3,7 +3,7 @@ name: Pipeline ML — nouvelles données → réentraînement → redéploiement
 on:
   # Déclencheur principal : un nouveau lot poussé dans data/incoming/
   push:
-    branches: [main]
+    branches: [main, dept-87]
     paths: ["data/incoming/**"]
   # Déclenchement manuel (onglet Actions > Run workflow)
   workflow_dispatch:

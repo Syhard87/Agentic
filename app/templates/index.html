@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Estimation immobilière — Seine-et-Marne</title>
+{% set dep = bundle.data_info.get("departement", "77") %}{% set zone = bundle.data_info.get("zone", "Seine-et-Marne") %}
+<title>Estimation immobilière — {{ zone }}</title>
 <style>
   :root { --ink:#1d2433; --muted:#5b6475; --line:#dde1e8; --bg:#f6f7f9; --accent:#1f5fbf; --ok:#1c7c4a; --warn:#a15c00; }
   * { box-sizing: border-box; }
@@ -39,8 +40,8 @@
 </head>
 <body>
 <main>
-  <h1>Estimation immobilière — Seine-et-Marne (77)</h1>
-  <p class="sub">Modèle entraîné sur les ventes DVF 2021-2025. Version servie :
+  <h1>Estimation immobilière — {{ zone }} ({{ dep }})</h1>
+  <p class="sub">Modèle entraîné sur les ventes DVF depuis {{ bundle.data_info.date_min[:4] }}. Version servie :
     <span class="badge">{{ bundle.version }}</span> · prix actualisés au {{ bundle.data_info.indice_dernier_trimestre }}</p>
 
   <div class="grid">

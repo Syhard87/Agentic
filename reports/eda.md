@@ -53,13 +53,17 @@
 
 ## 5. Évolution temporelle
 
-Le volume de ventes est divisé par ~2 entre mi-2021 et début 2024 (remontée des taux), puis repart légèrement. Le prix au m² médian culmine en 2022 puis recule jusqu'en 2024 (surtout les maisons) : un prix de 2022 n'est pas comparable à un prix de 2025, d'où l'actualisation par un indice trimestriel avant l'entraînement.
+- Ventes par trimestre : max 6 411 (2021-T3), min 2 548 (2024-T1).
+- Maison : prix/m² médian 2 826 € (2021) → pic 3 226 € (2022) → 2 865 € (2025).
+- Appartement : prix/m² médian 3 077 € (2021) → pic 3 423 € (2022) → 3 307 € (2025).
+
+Les prix évoluent sur la période : un prix de début de période n'est pas comparable à un prix récent, d'où l'actualisation par un indice trimestriel avant l'entraînement.
 
 ![evolution](figures/evolution_trimestrielle.png)
 
 ## 6. Géographie
 
-Gradient ouest → est très marqué : les communes proches de Paris et de Marne-la-Vallée (ouest/nord-ouest) sont nettement plus chères que l'est rural. D'où la feature « prix au m² de référence par commune ».
+Le prix au m² médian varie de 1 674 € à 3 731 € d'une commune à l'autre (5e-95e centile, communes avec au moins 10 ventes). La localisation pèse donc fortement sur le prix, d'où la feature « prix au m² de référence par commune ».
 
 ![carte](figures/carte_prix_m2_communes.png)
 

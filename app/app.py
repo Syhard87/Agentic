@@ -1,4 +1,4 @@
-"""Application web d'estimation immobilière (Seine-et-Marne).
+"""Application web d'estimation immobilière (département configurable).
 
 - GET  /                     formulaire d'estimation
 - POST /api/predict          API JSON -> prix estimé

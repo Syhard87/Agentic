@@ -1,10 +1,22 @@
-"""Configuration centrale du projet (chemins, schéma, seuils)."""
+"""Configuration centrale du projet (chemins, schéma, seuils).
+
+Le département est paramétrable : variable d'environnement DEPARTEMENT
+(ex. `DEPARTEMENT=87 make data`), sinon la valeur par défaut ci-dessous.
+"""
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 # --- Zone choisie -----------------------------------------------------------
-DEPARTEMENT = "77"  # Seine-et-Marne
+ZONES = {
+    "77": {"nom": "Seine-et-Marne", "lat_range": (48.0, 49.2), "lon_range": (2.3, 3.6)},
+    "87": {"nom": "Haute-Vienne", "lat_range": (45.3, 46.5), "lon_range": (0.5, 2.0)},
+}
+DEPARTEMENT = os.environ.get("DEPARTEMENT", "77")
+if DEPARTEMENT not in ZONES:
+    raise ValueError(f"Département {DEPARTEMENT} non configuré : ajoutez-le à ZONES dans src/config.py")
+ZONE = ZONES[DEPARTEMENT]
 DVF_YEARS = [2021, 2022, 2023, 2024, 2025]  # 5 dernières années disponibles
 DVF_URL = "https://files.data.gouv.fr/geo-dvf/latest/csv/{year}/departements/{dep}.csv.gz"
 
@@ -65,8 +77,8 @@ RULES = {
 QUALITY = {
     "max_bad_row_rate": 0.10,     # au-delà, le lot entier est rejeté
     "drift_warn_rate": 0.20,      # alerte si le prix/m² médian dérive de +/-20 %
-    "lat_range": (48.0, 49.2),    # emprise approximative de la Seine-et-Marne
-    "lon_range": (2.3, 3.6),
+    "lat_range": ZONE["lat_range"],  # emprise approximative du département
+    "lon_range": ZONE["lon_range"],
 }
 
 # --- Modélisation -----------------------------------------------------------

@@ -16,6 +16,18 @@ déposer un nouveau lot de données suffit à relancer qualité → réentraîne
 - Le volume (~85 000 ventes) reste raisonnable : un entraînement complet prend
   ~10 s, ce qui convient à une CI.
 
+### Changer de département
+
+La zone se règle dans `src/config.py` (dictionnaire `ZONES`) ou avec la variable
+d'environnement `DEPARTEMENT`. Le 77 et le 87 sont déjà configurés.
+
+- `main` : Seine-et-Marne (77), conforme au sujet.
+- branche [`dept-87`](https://github.com/Syhard87/Agentic/tree/dept-87) :
+  Haute-Vienne (87), avec ses propres données, modèles et runs CI.
+
+Pour ajouter un autre département, ajoute une entrée dans `ZONES` (nom, emprise
+lat/lon), puis repars de données vides et lance `make data && make pipeline`.
+
 ## Démarrage rapide
 
 ```bash

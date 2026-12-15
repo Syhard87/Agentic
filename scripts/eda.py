@@ -45,7 +45,9 @@ def save(fig, name):
 raw = load_batches()
 raw = raw[raw["batch"].str.startswith("v1")]  # EDA sur le lot réel DVF
 clean, counts = apply_rules(raw)
-md = ["# EDA — DVF Seine-et-Marne (77), 2021-2025", ""]
+Z = f"{config.ZONE['nom']} ({config.DEPARTEMENT})"
+years = f"{config.DVF_YEARS[0]}-{config.DVF_YEARS[-1]}"
+md = [f"# EDA — DVF {Z}, {years}", ""]
 
 # --- Description du jeu ------------------------------------------------------
 md += ["## 1. Description", "",
@@ -70,7 +72,8 @@ md += ["", "## 3. Maison vs Appartement (après nettoyage)", "",
 
 # --- Fig 1 : distribution du prix au m² --------------------------------------
 fig, ax = plt.subplots(figsize=(8, 4))
-bins = np.arange(0, 8000, 150)
+pmax = clean["prix_m2"].quantile(0.995)
+bins = np.arange(0, pmax + 150, max(50, round(pmax / 55, -1)))
 for t, c in COLORS.items():
     v = clean.loc[clean["type_local"] == t, "prix_m2"]
     ax.hist(v, bins=bins, histtype="step", linewidth=2, color=c)
@@ -86,7 +89,7 @@ md += ["", "## 4. Distributions", "", f"![prix m2]({save(fig, 'distribution_prix
 
 # --- Fig 2 : prix et surface par type (petits multiples) ---------------------
 fig, axes = plt.subplots(1, 2, figsize=(9, 3.6))
-for ax, col, lab, b in [(axes[0], "valeur_fonciere", "Prix de vente (k€)", np.arange(0, 800, 20)),
+for ax, col, lab, b in [(axes[0], "valeur_fonciere", "Prix de vente (k€)", np.linspace(0, clean["valeur_fonciere"].quantile(0.99) / 1000, 41)),
                          (axes[1], "surface_reelle_bati", "Surface habitable (m²)", np.arange(0, 260, 5))]:
     for t, c in COLORS.items():
         v = clean.loc[clean["type_local"] == t, col]
@@ -113,11 +116,20 @@ axes[1].set_title("Prix au m² médian par trimestre (€)")
 axes[1].yaxis.set_major_formatter(fmt_eur)
 for ax in axes:
     ax.margins(x=0.15)
-md += ["", "## 5. Évolution temporelle", "",
-       "Le volume de ventes est divisé par ~2 entre mi-2021 et début 2024 (remontée des "
-       "taux), puis repart légèrement. Le prix au m² médian culmine en 2022 puis recule "
-       "jusqu'en 2024 (surtout les maisons) : un prix de 2022 n'est pas comparable à un "
-       "prix de 2025, d'où l'actualisation par un indice trimestriel avant l'entraînement.", "",
+tot = q.groupby("q").size()
+def trim(ts):
+    return f"{ts.year}-T{ts.quarter}"
+
+
+lignes = [f"- Ventes par trimestre : max {fmt_eur(tot.max())} ({trim(tot.idxmax())}), "
+          f"min {fmt_eur(tot.min())} ({trim(tot.idxmin())})."]
+for t in COLORS:
+    d = g[g["type_local"] == t].set_index("q")["pm2"]
+    lignes.append(f"- {t} : prix/m² médian {fmt_eur(d.iloc[0])} € ({d.index[0].year}) → pic "
+                  f"{fmt_eur(d.max())} € ({d.idxmax().year}) → {fmt_eur(d.iloc[-1])} € ({d.index[-1].year}).")
+md += ["", "## 5. Évolution temporelle", "", *lignes, "",
+       "Les prix évoluent sur la période : un prix de début de période n'est pas comparable "
+       "à un prix récent, d'où l'actualisation par un indice trimestriel avant l'entraînement.", "",
        f"![evolution]({save(fig, 'evolution_trimestrielle.png')})"]
 
 # --- Fig 4 : carte du prix au m² médian par commune ---------------------------
@@ -126,7 +138,7 @@ com = clean.groupby("code_commune").agg(lat=("latitude", "median"), lon=("longit
 com = com[com["n"] >= 10]
 fig, ax = plt.subplots(figsize=(7, 6.5))
 sc = ax.scatter(com["lon"], com["lat"], c=com["pm2"], s=np.sqrt(com["n"]) * 4, cmap="Blues",
-                vmin=1500, vmax=5000, edgecolors="white", linewidths=0.6)
+                vmin=com["pm2"].quantile(0.05), vmax=com["pm2"].quantile(0.95), edgecolors="white", linewidths=0.6)
 cb = fig.colorbar(sc, ax=ax, shrink=0.7)
 cb.set_label("Prix au m² médian (€)")
 cb.outline.set_visible(False)
@@ -140,11 +152,12 @@ for code, r in com.sort_values("n", ascending=False).iterrows():
 ax.set_title("Prix au m² médian par commune (taille = nb de ventes)")
 ax.set_xlabel("Longitude")
 ax.set_ylabel("Latitude")
-ax.set_aspect(1 / np.cos(np.radians(48.6)))
+ax.set_aspect(1 / np.cos(np.radians(com["lat"].median())))
 md += ["", "## 6. Géographie", "",
-       "Gradient ouest → est très marqué : les communes proches de Paris et de Marne-la-Vallée "
-       "(ouest/nord-ouest) sont nettement plus chères que l'est rural. D'où la feature "
-       "« prix au m² de référence par commune ».", "",
+       f"Le prix au m² médian varie de {fmt_eur(com['pm2'].quantile(0.05))} € à "
+       f"{fmt_eur(com['pm2'].quantile(0.95))} € d'une commune à l'autre (5e-95e centile, "
+       "communes avec au moins 10 ventes). La localisation pèse donc fortement sur le prix, "
+       "d'où la feature « prix au m² de référence par commune ».", "",
        f"![carte]({save(fig, 'carte_prix_m2_communes.png')})"]
 
 top_com = com.join(noms).sort_values("pm2", ascending=False)

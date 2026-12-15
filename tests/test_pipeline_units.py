@@ -6,6 +6,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from src import config  # noqa: E402
 from src.features import apply_rules, is_test  # noqa: E402
 from src.quality import SchemaError, check_batch  # noqa: E402
 
@@ -20,11 +21,11 @@ def make_batch(n=50):
         "nombre_pieces_principales": [4.0] * n,
         "surface_terrain": [300.0] * n,
         "nb_dependances": [0.0] * n,
-        "code_postal": ["77300"] * n,
-        "code_commune": ["77186"] * n,
-        "nom_commune": ["Fontainebleau"] * n,
-        "longitude": [2.70] * n,
-        "latitude": [48.40] * n,
+        "code_postal": [config.DEPARTEMENT + "000"] * n,
+        "code_commune": [config.DEPARTEMENT + "001"] * n,
+        "nom_commune": ["Commune test"] * n,
+        "longitude": [sum(config.ZONE["lon_range"]) / 2] * n,
+        "latitude": [sum(config.ZONE["lat_range"]) / 2] * n,
     })
 
 
