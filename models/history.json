@@ -28,5 +28,36 @@
       "Maison": "gradient_boosting",
       "Appartement": "gradient_boosting"
     }
+  },
+  {
+    "version": "v002",
+    "run_id": "20261215T083747Z",
+    "trigger": "GitHub Actions (push, c0b404c7e23e154996c95de005f0b848377aa477)",
+    "promoted": true,
+    "previous": "v001",
+    "batches": [
+      "v1_dvf_77_2021_2025",
+      "v2_synthetique"
+    ],
+    "test": {
+      "Maison": {
+        "rmse": 75240.0,
+        "mae": 51093.0,
+        "r2": 0.7066,
+        "mape_mediane": 0.1261,
+        "n": 10576
+      },
+      "Appartement": {
+        "rmse": 30986.0,
+        "mae": 21544.0,
+        "r2": 0.8103,
+        "mape_mediane": 0.0917,
+        "n": 6655
+      }
+    },
+    "models": {
+      "Maison": "gradient_boosting",
+      "Appartement": "gradient_boosting"
+    }
   }
 ]
