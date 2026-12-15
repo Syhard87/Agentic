@@ -1,6 +1,6 @@
 {
-  "run_id": "20261215T085350Z",
-  "trigger": "build v1 (87)",
+  "run_id": "20261215T085539Z",
+  "trigger": "GitHub Actions (push, 3856fc7c6aa26fca24b2b606a16c62d56430d679)",
   "steps": [
     {
       "etape": 1,
@@ -11,7 +11,7 @@
     {
       "etape": 2,
       "nom": "Contrôles qualité (schéma, manquants, outliers)",
-      "duree_s": 0.8,
+      "duree_s": 0.5,
       "statut": "ok"
     },
     {
@@ -23,13 +23,13 @@
     {
       "etape": 4,
       "nom": "Évaluation (vs baseline et modèle en production)",
-      "duree_s": 0.0,
+      "duree_s": 0.1,
       "statut": "ok"
     },
     {
       "etape": 5,
       "nom": "Packaging du modèle (artefact versionné)",
-      "duree_s": 0.1,
+      "duree_s": 0.3,
       "statut": "ok"
     },
     {
@@ -42,64 +42,78 @@
   "status": "deploye",
   "batches": [
     {
-      "batch": "v1_dvf_87_2021_2025",
+      "batch": "v2_synthetique",
       "status": "accepted",
-      "valides": 26969,
-      "quarantaine": 0,
+      "valides": 1980,
+      "quarantaine": 20,
       "alertes": []
     }
   ],
   "nettoyage": {
-    "initial": 26969,
+    "initial": 28949,
     "type_non_logement": 0,
-    "prix_hors_bornes": 570,
-    "surface_hors_bornes": 50,
-    "pieces_hors_bornes": 36,
-    "terrain_hors_bornes": 805,
-    "prix_m2_hors_bornes": 441,
-    "prix_m2_quantiles_extremes": 502,
+    "prix_hors_bornes": 617,
+    "surface_hors_bornes": 54,
+    "pieces_hors_bornes": 37,
+    "terrain_hors_bornes": 849,
+    "prix_m2_hors_bornes": 467,
+    "prix_m2_quantiles_extremes": 539,
     "coordonnees_manquantes": 0,
-    "final": 24565
+    "final": 26386
   },
   "comparaison": {
     "Maison": {
       "challenger": {
-        "rmse": 50447.0,
-        "mae": 37541.0,
-        "r2": 0.6178,
-        "mape_mediane": 0.2256,
-        "n": 3475
+        "rmse": 49871.0,
+        "mae": 37004.0,
+        "r2": 0.6324,
+        "mape_mediane": 0.2216,
+        "n": 3743
       },
       "baseline": {
-        "rmse": 57021.0,
-        "mae": 41363.0,
-        "r2": 0.5117,
-        "mape_mediane": 0.25,
-        "n": 3475
+        "rmse": 57414.0,
+        "mae": 41762.0,
+        "r2": 0.5128,
+        "mape_mediane": 0.253,
+        "n": 3743
+      },
+      "champion": {
+        "rmse": 50591.0,
+        "mae": 37715.0,
+        "r2": 0.6217,
+        "mape_mediane": 0.2265,
+        "n": 3743
       }
     },
     "Appartement": {
       "challenger": {
-        "rmse": 25310.0,
-        "mae": 16571.0,
-        "r2": 0.7626,
-        "mape_mediane": 0.1333,
-        "n": 1493
+        "rmse": 25200.0,
+        "mae": 16604.0,
+        "r2": 0.7601,
+        "mape_mediane": 0.1357,
+        "n": 1605
       },
       "baseline": {
-        "rmse": 32633.0,
-        "mae": 21128.0,
-        "r2": 0.6053,
-        "mape_mediane": 0.1789,
-        "n": 1493
+        "rmse": 32621.0,
+        "mae": 21226.0,
+        "r2": 0.5981,
+        "mape_mediane": 0.1788,
+        "n": 1605
+      },
+      "champion": {
+        "rmse": 25204.0,
+        "mae": 16611.0,
+        "r2": 0.7601,
+        "mape_mediane": 0.1344,
+        "n": 1605
       }
     }
   },
-  "version": "v001",
-  "previous_version": null,
+  "version": "v002",
+  "previous_version": "v001",
   "models": {
-    "Maison": "gradient_boosting",
+    "Maison": "random_forest",
     "Appartement": "gradient_boosting"
   },
-  "duree_totale_s": 4.6
+  "duree_totale_s": 4.8
 }
