@@ -1,105 +1,14 @@
 {
-  "run_id": "20261215T082459Z",
-  "trigger": "build v1",
+  "run_id": "20261215T082719Z",
+  "trigger": "GitHub Actions (push, 624ed1fa704183db02596ba61f2bdbfbefa19ba8)",
   "steps": [
     {
       "etape": 1,
       "nom": "Détection / ingestion des nouvelles données",
       "duree_s": 0.0,
       "statut": "ok"
-    },
-    {
-      "etape": 2,
-      "nom": "Contrôles qualité (schéma, manquants, outliers)",
-      "duree_s": 2.7,
-      "statut": "ok"
-    },
-    {
-      "etape": 3,
-      "nom": "Prétraitement + (ré)entraînement",
-      "duree_s": 8.4,
-      "statut": "ok"
-    },
-    {
-      "etape": 4,
-      "nom": "Évaluation (vs baseline et modèle en production)",
-      "duree_s": 0.0,
-      "statut": "ok"
-    },
-    {
-      "etape": 5,
-      "nom": "Packaging du modèle (artefact versionné)",
-      "duree_s": 0.1,
-      "statut": "ok"
-    },
-    {
-      "etape": 6,
-      "nom": "Redéploiement (mise à jour du modèle servi)",
-      "duree_s": 0.0,
-      "statut": "ok"
     }
   ],
-  "status": "deploye",
-  "batches": [
-    {
-      "batch": "v1_dvf_77_2021_2025",
-      "status": "accepted",
-      "valides": 84685,
-      "quarantaine": 1,
-      "alertes": []
-    }
-  ],
-  "nettoyage": {
-    "initial": 84685,
-    "type_non_logement": 0,
-    "prix_hors_bornes": 203,
-    "surface_hors_bornes": 101,
-    "pieces_hors_bornes": 52,
-    "terrain_hors_bornes": 121,
-    "prix_m2_hors_bornes": 116,
-    "prix_m2_quantiles_extremes": 1680,
-    "coordonnees_manquantes": 0,
-    "final": 82412
-  },
-  "comparaison": {
-    "Maison": {
-      "challenger": {
-        "rmse": 75841.0,
-        "mae": 51391.0,
-        "r2": 0.7013,
-        "mape_mediane": 0.1269,
-        "n": 10099
-      },
-      "baseline": {
-        "rmse": 83656.0,
-        "mae": 57963.0,
-        "r2": 0.6366,
-        "mape_mediane": 0.1476,
-        "n": 10099
-      }
-    },
-    "Appartement": {
-      "challenger": {
-        "rmse": 31287.0,
-        "mae": 21574.0,
-        "r2": 0.8072,
-        "mape_mediane": 0.0922,
-        "n": 6342
-      },
-      "baseline": {
-        "rmse": 41903.0,
-        "mae": 29712.0,
-        "r2": 0.6542,
-        "mape_mediane": 0.1317,
-        "n": 6342
-      }
-    }
-  },
-  "version": "v001",
-  "previous_version": null,
-  "models": {
-    "Maison": "gradient_boosting",
-    "Appartement": "gradient_boosting"
-  },
-  "duree_totale_s": 11.3
+  "status": "rien_a_faire",
+  "duree_totale_s": 0.0
 }

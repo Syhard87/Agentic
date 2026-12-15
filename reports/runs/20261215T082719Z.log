@@ -1,0 +1,7 @@
+08:27:19 | INFO    | pipeline | Pipeline 20261215T082719Z (déclencheur : GitHub Actions (push, 624ed1fa704183db02596ba61f2bdbfbefa19ba8))
+08:27:19 | INFO    | pipeline | ======================================================================
+08:27:19 | INFO    | pipeline | ÉTAPE 1 — Détection / ingestion des nouvelles données
+08:27:19 | INFO    | pipeline | Fichiers dans data/incoming : aucun
+08:27:19 | INFO    | pipeline | -> ok (0.0s)
+08:27:19 | INFO    | pipeline | Aucun nouveau lot : modèle en production inchangé (v001).
+08:27:19 | INFO    | pipeline | Statut final : rien_a_faire (0.0s)

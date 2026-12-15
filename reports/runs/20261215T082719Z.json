@@ -1,0 +1,14 @@
+{
+  "run_id": "20261215T082719Z",
+  "trigger": "GitHub Actions (push, 624ed1fa704183db02596ba61f2bdbfbefa19ba8)",
+  "steps": [
+    {
+      "etape": 1,
+      "nom": "Détection / ingestion des nouvelles données",
+      "duree_s": 0.0,
+      "statut": "ok"
+    }
+  ],
+  "status": "rien_a_faire",
+  "duree_totale_s": 0.0
+}
