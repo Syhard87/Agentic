@@ -13,7 +13,7 @@ ZONES = {
     "77": {"nom": "Seine-et-Marne", "lat_range": (48.0, 49.2), "lon_range": (2.3, 3.6)},
     "87": {"nom": "Haute-Vienne", "lat_range": (45.3, 46.5), "lon_range": (0.5, 2.0)},
 }
-DEPARTEMENT = os.environ.get("DEPARTEMENT", "77")
+DEPARTEMENT = os.environ.get("DEPARTEMENT", "87")
 if DEPARTEMENT not in ZONES:
     raise ValueError(f"Département {DEPARTEMENT} non configuré : ajoutez-le à ZONES dans src/config.py")
 ZONE = ZONES[DEPARTEMENT]

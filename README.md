@@ -1,25 +1,29 @@
-# Estimation immobilière — Seine-et-Marne (77)
+# Estimation immobilière — Haute-Vienne (87)
 
 Moteur d'estimation du prix de vente d'une maison ou d'un appartement, entraîné sur
 les **Demandes de Valeurs Foncières (DVF)** 2021-2025. Le pipeline est **automatisé** :
 déposer un nouveau lot de données suffit à relancer qualité → réentraînement →
 évaluation → artefact versionné → redéploiement.
 
-## Zone choisie : Seine-et-Marne (77)
+## Zone choisie : Haute-Vienne (87)
 
-- Les deux types de biens y sont bien représentés : **52 000 maisons** et
-  **32 600 appartements** vendus. C'est indispensable pour entraîner deux modèles
-  séparés, alors que Paris compte très peu de maisons.
-- Le marché est très hétérogène : périurbain cher à l'ouest (Marne-la-Vallée,
-  Chelles), rural et moins cher à l'est. La géographie est donc un vrai enjeu de
+> Branche `dept-87`. La branche `main` contient la même chaîne appliquée à la
+> Seine-et-Marne (77), l'une des zones proposées par le sujet.
+
+- Le marché est majoritairement composé de maisons : **19 450 maisons** pour
+  **7 500 appartements** vendus. Il y a assez de ventes de chaque type pour
+  entraîner deux modèles séparés.
+- Le marché est très contrasté : l'agglomération de Limoges (Couzeix, Panazol,
+  Feytiat…) dépasse 1 900 €/m², alors que les communes rurales du nord du
+  département descendent sous 800 €/m². La géographie est donc un vrai enjeu de
   modélisation.
-- Le volume (~85 000 ventes) reste raisonnable : un entraînement complet prend
-  ~10 s, ce qui convient à une CI.
+- Le volume est plus petit (~27 000 ventes) et un entraînement complet prend
+  ~5 s.
 
 ### Changer de département
 
 La zone se règle dans `src/config.py` (dictionnaire `ZONES`) ou avec la variable
-d'environnement `DEPARTEMENT`. Le 77 et le 87 sont déjà configurés.
+d'environnement `DEPARTEMENT` ; sur cette branche, la valeur par défaut est `87`.
 
 - `main` : Seine-et-Marne (77), conforme au sujet.
 - branche [`dept-87`](https://github.com/Syhard87/Agentic/tree/dept-87) :
@@ -33,7 +37,7 @@ lat/lon), puis repars de données vides et lance `make data && make pipeline`.
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-make data       # télécharge DVF 77 (2021-2025) -> lot v1 dans data/incoming/
+make data       # télécharge DVF 87 (2021-2025) -> lot v1 dans data/incoming/
 make pipeline   # qualité -> entraînement -> évaluation -> artefact -> mise en prod
 make app        # http://localhost:5000
 ```
@@ -75,7 +79,7 @@ reports/
 ## Données et prétraitement
 
 **Source :** [DVF géolocalisées](https://files.data.gouv.fr/geo-dvf/latest/csv/)
-(data.gouv.fr), département 77, années 2021 à 2025.
+(data.gouv.fr), département 87, années 2021 à 2025.
 
 **Agrégation des mutations** (`src/dvf.py`) : dans DVF, une vente peut s'étaler sur
 plusieurs lignes (parcelles, lots, dépendances), alors que `valeur_fonciere` est le
@@ -83,7 +87,7 @@ prix **total** de la vente. Les règles appliquées :
 
 - on garde `nature_mutation == "Vente"` ;
 - on ne garde que les mutations contenant **exactement un** logement (Maison ou
-  Appartement). Ce critère écarte ~2 700 ventes multi-logements, dont le prix ne
+  Appartement). Ce critère écarte ~1 800 ventes multi-logements, dont le prix ne
   peut pas être attribué à un seul bien ;
 - on exclut les mutations qui contiennent aussi un local commercial ou industriel ;
 - les dépendances (cave, garage) sont comptées. Le terrain est la somme des
@@ -127,10 +131,14 @@ le Gradient Boosting est préféré au Random Forest, car son artefact est envir
 
 | Type | Modèle | RMSE | MAE | R² |
 |---|---|---|---|---|
-| Maison | baseline linéaire | 83 656 € | — | 0,637 |
-| Maison | Gradient Boosting | 75 841 € | 51 391 € | **0,701** |
-| Appartement | baseline linéaire | 41 903 € | — | 0,654 |
-| Appartement | Gradient Boosting | 31 287 € | 21 574 € | **0,807** |
+| Maison | baseline linéaire | 57 021 € | 41 363 € | 0,512 |
+| Maison | Gradient Boosting | 50 447 € | 37 541 € | **0,618** |
+| Appartement | baseline linéaire | 32 633 € | 21 128 € | 0,605 |
+| Appartement | Gradient Boosting | 25 310 € | 16 571 € | **0,763** |
+
+Les scores sont plus bas que dans le 77 (R² 0,70 et 0,81), pour deux raisons :
+il y a 3 fois moins de ventes, et le marché rural est très hétérogène (état des
+biens, maisons à rénover). DVF ne contient aucune variable sur l'état du bien.
 
 Le détail complet se trouve dans `models/registry/v001/metrics.json`, et l'EDA dans
 [`reports/eda.md`](reports/eda.md).
@@ -151,7 +159,7 @@ flowchart LR
 ```
 
 **Déclencheurs :**
-1. **GitHub Actions** (principal) : tout push qui modifie `data/incoming/**` sur `main`.
+1. **GitHub Actions** (principal) : tout push qui modifie `data/incoming/**` sur `main` ou `dept-87`.
    Le workflow peut aussi être lancé à la main depuis l'onglet *Actions*.
 2. **Bouton « Relancer le pipeline »** dans l'app, qui enchaîne les mêmes étapes en
    tâche de fond.
@@ -202,7 +210,7 @@ redéploie l'app. Le bouton pipeline est alors protégé par la variable
 
 ```bash
 curl -X POST localhost:5000/api/predict -H 'Content-Type: application/json' \
-  -d '{"type_local":"Maison","code_commune":"77186","surface_reelle_bati":100,
+  -d '{"type_local":"Maison","code_commune":"87085","surface_reelle_bati":100,
        "nombre_pieces_principales":5,"surface_terrain":500,"nb_dependances":1}'
 curl localhost:5000/api/model             # version + métriques
 curl -X POST localhost:5000/api/pipeline/run   # relance le pipeline

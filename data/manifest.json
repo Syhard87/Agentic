@@ -1,22 +1,22 @@
 {
   "batches": [
     {
-      "batch": "v1_dvf_77_2021_2025",
-      "source_file": "v1_dvf_77_2021_2025.csv.gz",
-      "sha256": "3707aa6c62a30a3e",
-      "ingested_at": "2026-12-15T08:24:59+00:00",
+      "batch": "v1_dvf_87_2021_2025",
+      "source_file": "v1_dvf_87_2021_2025.csv.gz",
+      "sha256": "2401b9a098ebcfb4",
+      "ingested_at": "2026-12-15T08:53:50+00:00",
       "quality": {
-        "batch": "v1_dvf_77_2021_2025",
-        "n_rows": 84686,
-        "n_valid": 84685,
-        "n_quarantined": 1,
+        "batch": "v1_dvf_87_2021_2025",
+        "n_rows": 26969,
+        "n_valid": 26969,
+        "n_quarantined": 0,
         "reasons": {
           "id_manquant": 0,
           "date_invalide": 0,
           "type_inconnu": 0,
           "prix_manquant_ou_negatif": 0,
-          "surface_manquante_ou_nulle": 1,
-          "pieces_invalides": 1,
+          "surface_manquante_ou_nulle": 0,
+          "pieces_invalides": 0,
           "terrain_negatif": 0,
           "hors_departement": 0,
           "coordonnees_hors_zone": 0,
@@ -34,103 +34,13 @@
           "code_postal": 0.0,
           "code_commune": 0.0,
           "nom_commune": 0.0,
-          "longitude": 0.01,
-          "latitude": 0.01
+          "longitude": 0.0072,
+          "latitude": 0.0072
         },
         "warnings": [],
         "accepted": true,
         "date_min": "2021-01-04",
         "date_max": "2025-12-31"
-      },
-      "status": "accepted"
-    },
-    {
-      "batch": "v2_synthetique",
-      "source_file": "v2_synthetique.csv",
-      "sha256": "7d6d01d51af25a80",
-      "ingested_at": "2026-12-15T08:37:48+00:00",
-      "quality": {
-        "batch": "v2_synthetique",
-        "n_rows": 4000,
-        "n_valid": 3959,
-        "n_quarantined": 41,
-        "reasons": {
-          "id_manquant": 0,
-          "date_invalide": 0,
-          "type_inconnu": 0,
-          "prix_manquant_ou_negatif": 14,
-          "surface_manquante_ou_nulle": 14,
-          "pieces_invalides": 0,
-          "terrain_negatif": 0,
-          "hors_departement": 13,
-          "coordonnees_hors_zone": 0,
-          "doublon_dans_lot": 0,
-          "deja_ingere": 0
-        },
-        "missing_rate": {
-          "id_mutation": 0.0,
-          "date_mutation": 0.0,
-          "type_local": 0.0,
-          "valeur_fonciere": 0.0,
-          "surface_reelle_bati": 0.0035,
-          "nombre_pieces_principales": 0.0,
-          "surface_terrain": 0.0,
-          "nb_dependances": 0.0,
-          "code_postal": 0.0,
-          "code_commune": 0.0,
-          "nom_commune": 0.0,
-          "longitude": 0.0022,
-          "latitude": 0.0022
-        },
-        "warnings": [],
-        "accepted": true,
-        "date_min": "2026-01-01",
-        "date_max": "2026-06-28"
-      },
-      "status": "accepted"
-    },
-    {
-      "batch": "v3_synthetique",
-      "source_file": "v3_synthetique.csv",
-      "sha256": "47821cd6f2cf414b",
-      "ingested_at": "2026-12-15T08:40:27+00:00",
-      "quality": {
-        "batch": "v3_synthetique",
-        "n_rows": 4000,
-        "n_valid": 3960,
-        "n_quarantined": 40,
-        "reasons": {
-          "id_manquant": 0,
-          "date_invalide": 0,
-          "type_inconnu": 0,
-          "prix_manquant_ou_negatif": 13,
-          "surface_manquante_ou_nulle": 14,
-          "pieces_invalides": 0,
-          "terrain_negatif": 0,
-          "hors_departement": 13,
-          "coordonnees_hors_zone": 0,
-          "doublon_dans_lot": 0,
-          "deja_ingere": 0
-        },
-        "missing_rate": {
-          "id_mutation": 0.0,
-          "date_mutation": 0.0,
-          "type_local": 0.0,
-          "valeur_fonciere": 0.0,
-          "surface_reelle_bati": 0.0035,
-          "nombre_pieces_principales": 0.0,
-          "surface_terrain": 0.0,
-          "nb_dependances": 0.0,
-          "code_postal": 0.0,
-          "code_commune": 0.0,
-          "nom_commune": 0.0,
-          "longitude": 0.0005,
-          "latitude": 0.0005
-        },
-        "warnings": [],
-        "accepted": true,
-        "date_min": "2026-06-29",
-        "date_max": "2026-12-24"
       },
       "status": "accepted"
     }
