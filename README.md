@@ -189,14 +189,28 @@ Ensuite, dans l'onglet **Actions** du dépôt :
 3. les logs sont téléchargeables en artefact CI ;
 4. le bot commite le modèle `v002` et le passe en production.
 
-Résultat obtenu lors d'un essai local (le lot v2 contient 1 % de lignes invalides
-injectées volontairement, qui sont mises en quarantaine) :
+Résultat sur cette branche : [run GitHub Actions n° 6](https://github.com/Syhard87/Agentic/actions/runs/49502154200),
+déclenché par le push du lot v2 (2 000 ventes synthétiques du 1er trimestre 2026,
+avec +4 % et 1 % de lignes invalides injectées). Le lot est accepté avec 1 980
+lignes valides ; les 20 lignes invalides vont en quarantaine. La v002 est promue.
 
 | | v001 | v002 |
 |---|---|---|
-| RMSE Maison (même test) | 75 628 € | 75 240 € |
-| RMSE Appartement | 31 396 € | 30 986 € |
-| Maison 100 m², 5 p., 500 m² terrain, Fontainebleau | 458 200 € | 470 900 € |
+| RMSE Maison (même test) | 50 591 € | 49 871 € |
+| RMSE Appartement (même test) | 25 204 € | 25 200 € |
+| Modèle retenu Maison / Appartement | GB / GB | RF / GB |
+| Indice Maison (prix/m² lissé, dernier trimestre) | 1 509 € (2025T4) | 1 538 € (2026T1) |
+| Estimation moyenne, ~5 000 biens du test : Maison | — | **+2,5 %** (médiane +2,2 %) |
+| Estimation moyenne, ~5 000 biens du test : Appartement | — | **+2,0 %** (médiane +1,8 %) |
+| Maison 100 m², 5 p., 500 m² terrain, Limoges | 199 300 € | 195 700 € |
+| Appartement 60 m², 3 p., Limoges | 72 500 € | 67 700 € |
+
+En moyenne, la v002 suit la hausse des prix injectée dans le lot. Un bien isolé
+peut cependant varier de ±10 % d'une version à l'autre (10e-90e centile :
+−8 % / +13 % pour les maisons), car le modèle est réentraîné et le modèle Maison
+est passé du Gradient Boosting au Random Forest. Les deux exemples de Limoges
+tombent dans la partie basse de cette variation. Pour comparer deux versions, il
+faut donc regarder l'écart moyen sur un jeu de biens, pas un exemple isolé.
 
 ## Déploiement cloud (optionnel)
 
