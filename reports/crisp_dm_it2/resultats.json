@@ -1,0 +1,752 @@
+{
+  "criteres": {
+    "mape_mediane_max": 0.2,
+    "r2_min": 0.6
+  },
+  "iteration1_lasso_split_aleatoire": {
+    "r2": 0.649,
+    "mape_mediane": 0.185
+  },
+  "n_appartements_brut": 7374,
+  "n_appartements": 7166,
+  "part_limoges": 0.933,
+  "split": {
+    "train": 5789,
+    "validation": 725,
+    "test": 652
+  },
+  "correlations": {
+    "log_prix": {
+      "log_prix": 1.0,
+      "surface_reelle_bati": 0.779,
+      "nombre_pieces_principales": 0.655,
+      "surface_par_piece": 0.08,
+      "nb_dependances": 0.328,
+      "latitude": -0.017,
+      "longitude": 0.006,
+      "n_ventes_commune": -0.032,
+      "mois": -0.09
+    },
+    "surface_reelle_bati": {
+      "log_prix": 0.779,
+      "surface_reelle_bati": 1.0,
+      "nombre_pieces_principales": 0.858,
+      "surface_par_piece": 0.073,
+      "nb_dependances": 0.322,
+      "latitude": 0.004,
+      "longitude": -0.033,
+      "n_ventes_commune": -0.044,
+      "mois": -0.029
+    },
+    "nombre_pieces_principales": {
+      "log_prix": 0.655,
+      "surface_reelle_bati": 0.858,
+      "nombre_pieces_principales": 1.0,
+      "surface_par_piece": -0.385,
+      "nb_dependances": 0.32,
+      "latitude": 0.011,
+      "longitude": -0.019,
+      "n_ventes_commune": -0.039,
+      "mois": -0.026
+    },
+    "surface_par_piece": {
+      "log_prix": 0.08,
+      "surface_reelle_bati": 0.073,
+      "nombre_pieces_principales": -0.385,
+      "surface_par_piece": 1.0,
+      "nb_dependances": 0.007,
+      "latitude": -0.022,
+      "longitude": -0.028,
+      "n_ventes_commune": 0.015,
+      "mois": -0.013
+    },
+    "nb_dependances": {
+      "log_prix": 0.328,
+      "surface_reelle_bati": 0.322,
+      "nombre_pieces_principales": 0.32,
+      "surface_par_piece": 0.007,
+      "nb_dependances": 1.0,
+      "latitude": -0.008,
+      "longitude": 0.002,
+      "n_ventes_commune": -0.039,
+      "mois": -0.005
+    },
+    "latitude": {
+      "log_prix": -0.017,
+      "surface_reelle_bati": 0.004,
+      "nombre_pieces_principales": 0.011,
+      "surface_par_piece": -0.022,
+      "nb_dependances": -0.008,
+      "latitude": 1.0,
+      "longitude": 0.03,
+      "n_ventes_commune": 0.13,
+      "mois": 0.01
+    },
+    "longitude": {
+      "log_prix": 0.006,
+      "surface_reelle_bati": -0.033,
+      "nombre_pieces_principales": -0.019,
+      "surface_par_piece": -0.028,
+      "nb_dependances": 0.002,
+      "latitude": 0.03,
+      "longitude": 1.0,
+      "n_ventes_commune": 0.163,
+      "mois": 0.005
+    },
+    "n_ventes_commune": {
+      "log_prix": -0.032,
+      "surface_reelle_bati": -0.044,
+      "nombre_pieces_principales": -0.039,
+      "surface_par_piece": 0.015,
+      "nb_dependances": -0.039,
+      "latitude": 0.13,
+      "longitude": 0.163,
+      "n_ventes_commune": 1.0,
+      "mois": 0.0
+    },
+    "mois": {
+      "log_prix": -0.09,
+      "surface_reelle_bati": -0.029,
+      "nombre_pieces_principales": -0.026,
+      "surface_par_piece": -0.013,
+      "nb_dependances": -0.005,
+      "latitude": 0.01,
+      "longitude": 0.005,
+      "n_ventes_commune": 0.0,
+      "mois": 1.0
+    }
+  },
+  "etapes": {
+    "0 · Itération 1": {
+      "LR simple (OLS)": {
+        "rmse": 36973.0,
+        "mae": 21800.0,
+        "r2": 0.476,
+        "mape_mediane": 0.211,
+        "n": 652
+      },
+      "LR L1 (Lasso)": {
+        "rmse": 36950.0,
+        "mae": 21798.0,
+        "r2": 0.4766,
+        "mape_mediane": 0.211,
+        "n": 652
+      },
+      "LR L2 (Ridge)": {
+        "rmse": 36973.0,
+        "mae": 21800.0,
+        "r2": 0.476,
+        "mape_mediane": 0.211,
+        "n": 652
+      },
+      "Arbre de décision": {
+        "rmse": 30739.0,
+        "mae": 19902.0,
+        "r2": 0.6378,
+        "mape_mediane": 0.1837,
+        "n": 652
+      },
+      "Random Forest": {
+        "rmse": 29126.0,
+        "mae": 18555.0,
+        "r2": 0.6748,
+        "mape_mediane": 0.1726,
+        "n": 652
+      },
+      "Gradient Boosting": {
+        "rmse": 28594.0,
+        "mae": 17823.0,
+        "r2": 0.6866,
+        "mape_mediane": 0.1657,
+        "n": 652
+      },
+      "XGBoost": {
+        "rmse": 29859.0,
+        "mae": 18123.0,
+        "r2": 0.6582,
+        "mape_mediane": 0.1635,
+        "n": 652
+      },
+      "LightGBM": {
+        "rmse": 28716.0,
+        "mae": 17972.0,
+        "r2": 0.6839,
+        "mape_mediane": 0.1655,
+        "n": 652
+      }
+    },
+    "1 · Sans prix de référence": {
+      "LR simple (OLS)": {
+        "rmse": 37771.0,
+        "mae": 22348.0,
+        "r2": 0.4531,
+        "mape_mediane": 0.1979,
+        "n": 652
+      },
+      "LR L1 (Lasso)": {
+        "rmse": 37748.0,
+        "mae": 22346.0,
+        "r2": 0.4538,
+        "mape_mediane": 0.1979,
+        "n": 652
+      },
+      "LR L2 (Ridge)": {
+        "rmse": 37771.0,
+        "mae": 22348.0,
+        "r2": 0.4531,
+        "mape_mediane": 0.1979,
+        "n": 652
+      },
+      "Arbre de décision": {
+        "rmse": 31441.0,
+        "mae": 19922.0,
+        "r2": 0.621,
+        "mape_mediane": 0.1791,
+        "n": 652
+      },
+      "Random Forest": {
+        "rmse": 28867.0,
+        "mae": 18428.0,
+        "r2": 0.6806,
+        "mape_mediane": 0.1735,
+        "n": 652
+      },
+      "Gradient Boosting": {
+        "rmse": 27895.0,
+        "mae": 17663.0,
+        "r2": 0.7017,
+        "mape_mediane": 0.1663,
+        "n": 652
+      },
+      "XGBoost": {
+        "rmse": 29834.0,
+        "mae": 18248.0,
+        "r2": 0.6588,
+        "mape_mediane": 0.1656,
+        "n": 652
+      },
+      "LightGBM": {
+        "rmse": 28747.0,
+        "mae": 18067.0,
+        "r2": 0.6832,
+        "mape_mediane": 0.1682,
+        "n": 652
+      }
+    },
+    "2 · Avec le temps": {
+      "LR simple (OLS)": {
+        "rmse": 37220.0,
+        "mae": 22370.0,
+        "r2": 0.4689,
+        "mape_mediane": 0.2003,
+        "n": 652
+      },
+      "LR L1 (Lasso)": {
+        "rmse": 37199.0,
+        "mae": 22368.0,
+        "r2": 0.4696,
+        "mape_mediane": 0.2003,
+        "n": 652
+      },
+      "LR L2 (Ridge)": {
+        "rmse": 37220.0,
+        "mae": 22370.0,
+        "r2": 0.469,
+        "mape_mediane": 0.2003,
+        "n": 652
+      },
+      "Arbre de décision": {
+        "rmse": 29957.0,
+        "mae": 19386.0,
+        "r2": 0.656,
+        "mape_mediane": 0.1758,
+        "n": 652
+      },
+      "Random Forest": {
+        "rmse": 29250.0,
+        "mae": 18405.0,
+        "r2": 0.672,
+        "mape_mediane": 0.1732,
+        "n": 652
+      },
+      "Gradient Boosting": {
+        "rmse": 29842.0,
+        "mae": 17785.0,
+        "r2": 0.6586,
+        "mape_mediane": 0.1583,
+        "n": 652
+      },
+      "XGBoost": {
+        "rmse": 28767.0,
+        "mae": 17609.0,
+        "r2": 0.6828,
+        "mape_mediane": 0.1611,
+        "n": 652
+      },
+      "LightGBM": {
+        "rmse": 28495.0,
+        "mae": 17893.0,
+        "r2": 0.6887,
+        "mape_mediane": 0.164,
+        "n": 652
+      }
+    }
+  },
+  "params": {
+    "0 · Itération 1": {
+      "LR simple (OLS)": {},
+      "LR L1 (Lasso)": {
+        "alpha": 9.999999999999999e-06,
+        "max_iter": 50000
+      },
+      "LR L2 (Ridge)": {
+        "alpha": 0.01
+      },
+      "Arbre de décision": {
+        "max_depth": null,
+        "min_samples_leaf": 10
+      },
+      "Random Forest": {
+        "max_depth": 15,
+        "max_features": 1.0,
+        "min_samples_leaf": 3,
+        "n_estimators": 300
+      },
+      "Gradient Boosting": {
+        "learning_rate": 0.1,
+        "max_depth": 3,
+        "n_estimators": 500,
+        "subsample": 0.8
+      },
+      "XGBoost": {
+        "learning_rate": 0.03,
+        "max_depth": 6,
+        "n_estimators": 600,
+        "reg_lambda": 10,
+        "subsample": 0.8
+      },
+      "LightGBM": {
+        "learning_rate": 0.03,
+        "min_child_samples": 30,
+        "n_estimators": 600,
+        "num_leaves": 31,
+        "subsample": 0.8,
+        "subsample_freq": 1
+      }
+    },
+    "1 · Sans prix de référence": {
+      "LR simple (OLS)": {},
+      "LR L1 (Lasso)": {
+        "alpha": 9.999999999999999e-06,
+        "max_iter": 50000
+      },
+      "LR L2 (Ridge)": {
+        "alpha": 0.01
+      },
+      "Arbre de décision": {
+        "max_depth": null,
+        "min_samples_leaf": 20
+      },
+      "Random Forest": {
+        "max_depth": null,
+        "max_features": 0.6,
+        "min_samples_leaf": 3,
+        "n_estimators": 300
+      },
+      "Gradient Boosting": {
+        "learning_rate": 0.1,
+        "max_depth": 3,
+        "n_estimators": 500,
+        "subsample": 0.8
+      },
+      "XGBoost": {
+        "learning_rate": 0.03,
+        "max_depth": 6,
+        "n_estimators": 600,
+        "reg_lambda": 10,
+        "subsample": 0.8
+      },
+      "LightGBM": {
+        "learning_rate": 0.03,
+        "min_child_samples": 10,
+        "n_estimators": 600,
+        "num_leaves": 31,
+        "subsample": 0.8,
+        "subsample_freq": 1
+      }
+    },
+    "2 · Avec le temps": {
+      "LR simple (OLS)": {},
+      "LR L1 (Lasso)": {
+        "alpha": 9.999999999999999e-06,
+        "max_iter": 50000
+      },
+      "LR L2 (Ridge)": {
+        "alpha": 0.01
+      },
+      "Arbre de décision": {
+        "max_depth": 8,
+        "min_samples_leaf": 10
+      },
+      "Random Forest": {
+        "max_depth": 15,
+        "max_features": 0.33,
+        "min_samples_leaf": 1,
+        "n_estimators": 300
+      },
+      "Gradient Boosting": {
+        "learning_rate": 0.1,
+        "max_depth": 3,
+        "n_estimators": 500,
+        "subsample": 0.8
+      },
+      "XGBoost": {
+        "learning_rate": 0.03,
+        "max_depth": 6,
+        "n_estimators": 300,
+        "reg_lambda": 1,
+        "subsample": 0.8
+      },
+      "LightGBM": {
+        "learning_rate": 0.03,
+        "min_child_samples": 30,
+        "n_estimators": 600,
+        "num_leaves": 15,
+        "subsample": 0.8,
+        "subsample_freq": 1
+      }
+    }
+  },
+  "val_rmse_log": {
+    "0 · Itération 1": {
+      "LR simple (OLS)": 0.3152,
+      "LR L1 (Lasso)": 0.3152,
+      "LR L2 (Ridge)": 0.3152,
+      "Arbre de décision": 0.2604,
+      "Random Forest": 0.2497,
+      "Gradient Boosting": 0.2454,
+      "XGBoost": 0.2451,
+      "LightGBM": 0.2439
+    },
+    "1 · Sans prix de référence": {
+      "LR simple (OLS)": 0.3243,
+      "LR L1 (Lasso)": 0.3243,
+      "LR L2 (Ridge)": 0.3243,
+      "Arbre de décision": 0.2643,
+      "Random Forest": 0.2517,
+      "Gradient Boosting": 0.2429,
+      "XGBoost": 0.244,
+      "LightGBM": 0.2421
+    },
+    "2 · Avec le temps": {
+      "LR simple (OLS)": 0.3242,
+      "LR L1 (Lasso)": 0.3242,
+      "LR L2 (Ridge)": 0.3242,
+      "Arbre de décision": 0.28,
+      "Random Forest": 0.2563,
+      "Gradient Boosting": 0.2502,
+      "XGBoost": 0.254,
+      "LightGBM": 0.2499
+    }
+  },
+  "meilleur_modele": "LightGBM",
+  "ablation": {
+    "0 · Itération 1": {
+      "LR simple (OLS)": {
+        "r2": 0.476,
+        "mape_mediane": 0.211,
+        "rmse": 36973.0
+      },
+      "LR L1 (Lasso)": {
+        "r2": 0.4766,
+        "mape_mediane": 0.211,
+        "rmse": 36950.0
+      },
+      "LR L2 (Ridge)": {
+        "r2": 0.476,
+        "mape_mediane": 0.211,
+        "rmse": 36973.0
+      },
+      "Arbre de décision": {
+        "r2": 0.6378,
+        "mape_mediane": 0.1837,
+        "rmse": 30739.0
+      },
+      "Random Forest": {
+        "r2": 0.6748,
+        "mape_mediane": 0.1726,
+        "rmse": 29126.0
+      },
+      "Gradient Boosting": {
+        "r2": 0.6866,
+        "mape_mediane": 0.1657,
+        "rmse": 28594.0
+      },
+      "XGBoost": {
+        "r2": 0.6582,
+        "mape_mediane": 0.1635,
+        "rmse": 29859.0
+      },
+      "LightGBM": {
+        "r2": 0.6839,
+        "mape_mediane": 0.1655,
+        "rmse": 28716.0
+      }
+    },
+    "1 · Sans prix de référence": {
+      "LR simple (OLS)": {
+        "r2": 0.4531,
+        "mape_mediane": 0.1979,
+        "rmse": 37771.0
+      },
+      "LR L1 (Lasso)": {
+        "r2": 0.4538,
+        "mape_mediane": 0.1979,
+        "rmse": 37748.0
+      },
+      "LR L2 (Ridge)": {
+        "r2": 0.4531,
+        "mape_mediane": 0.1979,
+        "rmse": 37771.0
+      },
+      "Arbre de décision": {
+        "r2": 0.621,
+        "mape_mediane": 0.1791,
+        "rmse": 31441.0
+      },
+      "Random Forest": {
+        "r2": 0.6806,
+        "mape_mediane": 0.1735,
+        "rmse": 28867.0
+      },
+      "Gradient Boosting": {
+        "r2": 0.7017,
+        "mape_mediane": 0.1663,
+        "rmse": 27895.0
+      },
+      "XGBoost": {
+        "r2": 0.6588,
+        "mape_mediane": 0.1656,
+        "rmse": 29834.0
+      },
+      "LightGBM": {
+        "r2": 0.6832,
+        "mape_mediane": 0.1682,
+        "rmse": 28747.0
+      }
+    },
+    "2 · Avec le temps": {
+      "LR simple (OLS)": {
+        "r2": 0.4689,
+        "mape_mediane": 0.2003,
+        "rmse": 37220.0
+      },
+      "LR L1 (Lasso)": {
+        "r2": 0.4696,
+        "mape_mediane": 0.2003,
+        "rmse": 37199.0
+      },
+      "LR L2 (Ridge)": {
+        "r2": 0.469,
+        "mape_mediane": 0.2003,
+        "rmse": 37220.0
+      },
+      "Arbre de décision": {
+        "r2": 0.656,
+        "mape_mediane": 0.1758,
+        "rmse": 29957.0
+      },
+      "Random Forest": {
+        "r2": 0.672,
+        "mape_mediane": 0.1732,
+        "rmse": 29250.0
+      },
+      "Gradient Boosting": {
+        "r2": 0.6586,
+        "mape_mediane": 0.1583,
+        "rmse": 29842.0
+      },
+      "XGBoost": {
+        "r2": 0.6828,
+        "mape_mediane": 0.1611,
+        "rmse": 28767.0
+      },
+      "LightGBM": {
+        "r2": 0.6887,
+        "mape_mediane": 0.164,
+        "rmse": 28495.0
+      }
+    }
+  },
+  "mape_par_zone": {
+    "LR L1 (Lasso)": {
+      "Hors Limoges": 0.2392,
+      "Limoges 87000": 0.1929,
+      "Limoges 87100": 0.2359,
+      "Limoges 87280": 0.1696
+    },
+    "LightGBM": {
+      "Hors Limoges": 0.1502,
+      "Limoges 87000": 0.1574,
+      "Limoges 87100": 0.1916,
+      "Limoges 87280": 0.1035
+    },
+    "ventes": {
+      "Hors Limoges": 41,
+      "Limoges 87000": 439,
+      "Limoges 87100": 169,
+      "Limoges 87280": 3
+    }
+  },
+  "biais_deciles": {
+    "LR L1 (Lasso)": [
+      50.0,
+      20.9,
+      7.1,
+      0.7,
+      -5.4,
+      -11.2,
+      -10.2,
+      -17.7,
+      -23.7,
+      -27.3
+    ],
+    "LightGBM": [
+      20.0,
+      14.9,
+      8.3,
+      5.4,
+      -2.4,
+      -5.4,
+      -9.0,
+      -13.9,
+      -12.0,
+      -15.6
+    ]
+  },
+  "importance_permutation": {
+    "n_ventes_commune": 0.0055,
+    "nombre_pieces_principales": 0.0086,
+    "nb_dependances": 0.0119,
+    "surface_par_piece": 0.0161,
+    "mois": 0.0165,
+    "longitude": 0.0578,
+    "latitude": 0.0649,
+    "surface_reelle_bati": 0.3386
+  },
+  "effet_temps": {
+    "mois": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0,
+      21.0,
+      22.0,
+      23.0,
+      24.0,
+      25.0,
+      26.0,
+      27.0,
+      28.0,
+      29.0,
+      30.0,
+      31.0,
+      32.0,
+      33.0,
+      34.0,
+      35.0,
+      36.0,
+      37.0,
+      38.0,
+      39.0,
+      40.0,
+      41.0,
+      42.0,
+      43.0,
+      44.0,
+      45.0,
+      46.0,
+      47.0,
+      48.0,
+      49.0,
+      50.0,
+      51.0,
+      52.0,
+      53.0
+    ],
+    "pct_vs_juillet_2021": [
+      0.0,
+      1.54,
+      1.44,
+      0.18,
+      -0.04,
+      0.2,
+      1.26,
+      1.35,
+      1.02,
+      0.99,
+      2.45,
+      3.07,
+      4.94,
+      5.4,
+      5.35,
+      5.29,
+      5.26,
+      5.55,
+      5.15,
+      4.58,
+      2.88,
+      1.78,
+      1.85,
+      2.38,
+      0.91,
+      0.31,
+      0.02,
+      -1.6,
+      -1.82,
+      -2.32,
+      -2.28,
+      -4.11,
+      -4.46,
+      -4.37,
+      -4.47,
+      -4.67,
+      -4.7,
+      -4.74,
+      -4.72,
+      -4.62,
+      -4.71,
+      -4.71,
+      -4.49,
+      -4.6,
+      -4.72,
+      -4.25,
+      -3.77,
+      -3.66,
+      -4.17,
+      -4.54,
+      -4.6,
+      -4.78,
+      -5.83,
+      -5.71
+    ]
+  },
+  "lasso_effet_par_an_pct": -2.72
+}
