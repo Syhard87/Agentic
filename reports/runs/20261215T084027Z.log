@@ -1,0 +1,40 @@
+08:40:27 | INFO    | pipeline | Pipeline 20261215T084027Z (déclencheur : GitHub Actions (push, 3e6c949047dfa48d5fc37d0044c0558ed6b8a624))
+08:40:27 | INFO    | pipeline | ======================================================================
+08:40:27 | INFO    | pipeline | ÉTAPE 1 — Détection / ingestion des nouvelles données
+08:40:27 | INFO    | pipeline | Fichiers dans data/incoming : ['v3_synthetique.csv']
+08:40:27 | INFO    | pipeline | -> ok (0.0s)
+08:40:27 | INFO    | pipeline | ======================================================================
+08:40:27 | INFO    | pipeline | ÉTAPE 2 — Contrôles qualité (schéma, manquants, outliers)
+08:40:28 | INFO    | src.ingest | Lot v3_synthetique accepté : 3960 lignes valides, 40 en quarantaine
+08:40:28 | INFO    | pipeline | Jeu complet : 92604 ventes issues de 3 lot(s)
+08:40:28 | INFO    | pipeline | -> ok (0.9s)
+08:40:28 | INFO    | pipeline | ======================================================================
+08:40:28 | INFO    | pipeline | ÉTAPE 3 — Prétraitement + (ré)entraînement
+08:40:28 | INFO    | pipeline | Nettoyage : {'initial': 92604, 'type_non_logement': 0, 'prix_hors_bornes': 214, 'surface_hors_bornes': 106, 'pieces_hors_bornes': 62, 'terrain_hors_bornes': 132, 'prix_m2_hors_bornes': 131, 'prix_m2_quantiles_extremes': 1841, 'coordonnees_manquantes': 0, 'final': 90118}
+08:40:28 | INFO    | pipeline | Split : 72101 train / 18017 test
+08:40:28 | INFO    | src.train | Indice de prix : DVF (médiane prix/m² trimestrielle lissée) (dernier trimestre 2026Q4)
+08:40:28 | INFO    | src.train | [Maison] validation baseline_lineaire  RMSE=    86785  MAE=    60311  R2=0.628
+08:40:30 | INFO    | src.train | [Maison] validation random_forest      RMSE=    76170  MAE=    52193  R2=0.713
+08:40:31 | INFO    | src.train | [Maison] validation gradient_boosting  RMSE=    76729  MAE=    52550  R2=0.709
+08:40:32 | INFO    | src.train | [Maison] modèle retenu : gradient_boosting
+08:40:32 | INFO    | src.train | [Appartement] validation baseline_lineaire  RMSE=    43785  MAE=    31769  R2=0.682
+08:40:32 | INFO    | src.train | [Appartement] validation random_forest      RMSE=    34865  MAE=    23513  R2=0.798
+08:40:33 | INFO    | src.train | [Appartement] validation gradient_boosting  RMSE=    34102  MAE=    23451  R2=0.807
+08:40:34 | INFO    | src.train | [Appartement] modèle retenu : gradient_boosting
+08:40:34 | INFO    | src.train | [Maison] TEST gradient_boosting RMSE=74848 MAE=50767 R2=0.721 | baseline RMSE=84385 R2=0.645
+08:40:34 | INFO    | src.train | [Appartement] TEST gradient_boosting RMSE=31471 MAE=21835 R2=0.806 | baseline RMSE=42592 R2=0.645
+08:40:34 | INFO    | pipeline | -> ok (6.3s)
+08:40:34 | INFO    | pipeline | ======================================================================
+08:40:34 | INFO    | pipeline | ÉTAPE 4 — Évaluation (vs baseline et modèle en production)
+08:40:34 | INFO    | pipeline | [Maison] RMSE champion v002 = 76542 | challenger v003 = 74848 -> OK
+08:40:34 | INFO    | pipeline | [Appartement] RMSE champion v002 = 31357 | challenger v003 = 31471 -> OK
+08:40:34 | INFO    | pipeline | -> ok (0.1s)
+08:40:34 | INFO    | pipeline | ======================================================================
+08:40:34 | INFO    | pipeline | ÉTAPE 5 — Packaging du modèle (artefact versionné)
+08:40:34 | INFO    | pipeline | Artefact models/registry/v003/bundle.joblib (2.3 Mo)
+08:40:34 | INFO    | pipeline | -> ok (0.1s)
+08:40:34 | INFO    | pipeline | ======================================================================
+08:40:34 | INFO    | pipeline | ÉTAPE 6 — Redéploiement (mise à jour du modèle servi)
+08:40:34 | INFO    | pipeline | Version v003 promue en production (précédente : v002)
+08:40:34 | INFO    | pipeline | -> ok (0.0s)
+08:40:34 | INFO    | pipeline | Statut final : deploye (7.4s)
