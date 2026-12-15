@@ -76,11 +76,9 @@ pmax = clean["prix_m2"].quantile(0.995)
 bins = np.arange(0, pmax + 150, max(50, round(pmax / 55, -1)))
 for t, c in COLORS.items():
     v = clean.loc[clean["type_local"] == t, "prix_m2"]
-    ax.hist(v, bins=bins, histtype="step", linewidth=2, color=c)
-    h, e = np.histogram(v, bins=bins)
-    i = h.argmax()
-    ax.annotate(f"{t} — médiane {fmt_eur(v.median())} €/m²", (e[i], h[i]),
-                xytext=(8, 4), textcoords="offset points", color=INK)
+    ax.hist(v, bins=bins, histtype="step", linewidth=2, color=c,
+            label=f"{t} — médiane {fmt_eur(v.median())} €/m²")
+ax.legend(frameon=False, loc="upper right")
 ax.set_title("Distribution du prix au m²")
 ax.set_xlabel("Prix au m² (€)")
 ax.set_ylabel("Nombre de ventes")
