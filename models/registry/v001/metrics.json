@@ -9,96 +9,96 @@
       "modele_retenu": "gradient_boosting",
       "validation": {
         "baseline_lineaire": {
-          "rmse": 67324.0,
-          "mae": 43000.0,
-          "r2": 0.3427,
-          "mape_mediane": 0.2443,
-          "n": 2107
+          "rmse": 68333.0,
+          "mae": 43030.0,
+          "r2": 0.3153,
+          "mape_mediane": 0.2466,
+          "n": 1889
         },
         "random_forest": {
-          "rmse": 51356.0,
-          "mae": 38023.0,
-          "r2": 0.6175,
-          "mape_mediane": 0.2258,
-          "n": 2107
+          "rmse": 50767.0,
+          "mae": 37551.0,
+          "r2": 0.6221,
+          "mape_mediane": 0.2239,
+          "n": 1889
         },
         "gradient_boosting": {
-          "rmse": 51801.0,
-          "mae": 38424.0,
-          "r2": 0.6108,
-          "mape_mediane": 0.2296,
-          "n": 2107
+          "rmse": 50905.0,
+          "mae": 37750.0,
+          "r2": 0.62,
+          "mape_mediane": 0.225,
+          "n": 1889
         }
       },
       "test": {
-        "rmse": 50447.0,
-        "mae": 37541.0,
-        "r2": 0.6178,
-        "mape_mediane": 0.2256,
-        "n": 3475
+        "rmse": 50988.0,
+        "mae": 37900.0,
+        "r2": 0.6134,
+        "mape_mediane": 0.2293,
+        "n": 3112
       },
       "test_baseline": {
-        "rmse": 57021.0,
-        "mae": 41363.0,
-        "r2": 0.5117,
-        "mape_mediane": 0.25,
-        "n": 3475
+        "rmse": 57570.0,
+        "mae": 41902.0,
+        "r2": 0.5072,
+        "mape_mediane": 0.2525,
+        "n": 3112
       }
     },
     "Appartement": {
       "modele_retenu": "gradient_boosting",
       "validation": {
         "baseline_lineaire": {
-          "rmse": 29365.0,
-          "mae": 20400.0,
-          "r2": 0.6004,
-          "mape_mediane": 0.1871,
-          "n": 874
+          "rmse": 28779.0,
+          "mae": 20174.0,
+          "r2": 0.6075,
+          "mape_mediane": 0.1926,
+          "n": 772
         },
         "random_forest": {
-          "rmse": 25815.0,
-          "mae": 17519.0,
-          "r2": 0.6912,
-          "mape_mediane": 0.1542,
-          "n": 874
+          "rmse": 25200.0,
+          "mae": 17338.0,
+          "r2": 0.6991,
+          "mape_mediane": 0.156,
+          "n": 772
         },
         "gradient_boosting": {
-          "rmse": 24776.0,
-          "mae": 16719.0,
-          "r2": 0.7156,
-          "mape_mediane": 0.145,
-          "n": 874
+          "rmse": 24333.0,
+          "mae": 16718.0,
+          "r2": 0.7194,
+          "mape_mediane": 0.1525,
+          "n": 772
         }
       },
       "test": {
-        "rmse": 25310.0,
-        "mae": 16571.0,
-        "r2": 0.7626,
-        "mape_mediane": 0.1333,
-        "n": 1493
+        "rmse": 25603.0,
+        "mae": 16617.0,
+        "r2": 0.7555,
+        "mape_mediane": 0.1302,
+        "n": 1340
       },
       "test_baseline": {
-        "rmse": 32633.0,
-        "mae": 21128.0,
-        "r2": 0.6053,
-        "mape_mediane": 0.1789,
-        "n": 1493
+        "rmse": 30179.0,
+        "mae": 20788.0,
+        "r2": 0.6602,
+        "mape_mediane": 0.1796,
+        "n": 1340
       }
     }
   },
   "data": {
     "departement": "87",
     "zone": "Haute-Vienne",
-    "n_train": 19597,
-    "n_test": 4968,
-    "date_min": "2021-01-04",
+    "n_train": 17476,
+    "n_test": 4452,
+    "date_min": "2021-07-01",
     "date_max": "2025-12-31",
     "batches": [
-      "v1_dvf_87_2021_2025"
+      "v1_dvf_87_2021s2_2025s2"
     ],
     "indice_source": "DVF (médiane prix/m² trimestrielle lissée)",
     "indice_dernier_trimestre": "2025Q4"
   },
-  "created_at": "2026-12-15T08:53:55+00:00",
-  "size_mb": 0.67
+  "created_at": "2026-12-15T13:35:04+00:00",
+  "size_mb": 0.69
 }

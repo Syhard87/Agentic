@@ -1,6 +1,6 @@
 {
-  "run_id": "20261215T085350Z",
-  "trigger": "build v1 (87)",
+  "run_id": "20261215T133507Z",
+  "trigger": "nouveau lot réel DVF 2026-S1",
   "steps": [
     {
       "etape": 1,
@@ -11,19 +11,19 @@
     {
       "etape": 2,
       "nom": "Contrôles qualité (schéma, manquants, outliers)",
-      "duree_s": 0.8,
+      "duree_s": 0.7,
       "statut": "ok"
     },
     {
       "etape": 3,
       "nom": "Prétraitement + (ré)entraînement",
-      "duree_s": 3.8,
+      "duree_s": 3.4,
       "statut": "ok"
     },
     {
       "etape": 4,
       "nom": "Évaluation (vs baseline et modèle en production)",
-      "duree_s": 0.0,
+      "duree_s": 0.2,
       "statut": "ok"
     },
     {
@@ -42,64 +42,78 @@
   "status": "deploye",
   "batches": [
     {
-      "batch": "v1_dvf_87_2021_2025",
+      "batch": "v2_dvf_87_2026s1",
       "status": "accepted",
-      "valides": 26969,
+      "valides": 2286,
       "quarantaine": 0,
       "alertes": []
     }
   ],
   "nettoyage": {
-    "initial": 26969,
+    "initial": 26354,
     "type_non_logement": 0,
-    "prix_hors_bornes": 570,
-    "surface_hors_bornes": 50,
+    "prix_hors_bornes": 539,
+    "surface_hors_bornes": 49,
     "pieces_hors_bornes": 36,
-    "terrain_hors_bornes": 805,
-    "prix_m2_hors_bornes": 441,
-    "prix_m2_quantiles_extremes": 502,
+    "terrain_hors_bornes": 790,
+    "prix_m2_hors_bornes": 418,
+    "prix_m2_quantiles_extremes": 493,
     "coordonnees_manquantes": 0,
-    "final": 24565
+    "final": 24029
   },
   "comparaison": {
     "Maison": {
       "challenger": {
-        "rmse": 50447.0,
-        "mae": 37541.0,
-        "r2": 0.6178,
-        "mape_mediane": 0.2256,
-        "n": 3475
+        "rmse": 51439.0,
+        "mae": 38105.0,
+        "r2": 0.5962,
+        "mape_mediane": 0.2282,
+        "n": 3385
       },
       "baseline": {
-        "rmse": 57021.0,
-        "mae": 41363.0,
-        "r2": 0.5117,
-        "mape_mediane": 0.25,
-        "n": 3475
+        "rmse": 57406.0,
+        "mae": 41791.0,
+        "r2": 0.4971,
+        "mape_mediane": 0.2504,
+        "n": 3385
+      },
+      "champion": {
+        "rmse": 50872.0,
+        "mae": 37790.0,
+        "r2": 0.6051,
+        "mape_mediane": 0.2278,
+        "n": 3385
       }
     },
     "Appartement": {
       "challenger": {
-        "rmse": 25310.0,
-        "mae": 16571.0,
-        "r2": 0.7626,
-        "mape_mediane": 0.1333,
-        "n": 1493
+        "rmse": 27435.0,
+        "mae": 16861.0,
+        "r2": 0.7377,
+        "mape_mediane": 0.1392,
+        "n": 1485
       },
       "baseline": {
-        "rmse": 32633.0,
-        "mae": 21128.0,
-        "r2": 0.6053,
-        "mape_mediane": 0.1789,
-        "n": 1493
+        "rmse": 32427.0,
+        "mae": 21193.0,
+        "r2": 0.6336,
+        "mape_mediane": 0.1851,
+        "n": 1485
+      },
+      "champion": {
+        "rmse": 27702.0,
+        "mae": 17029.0,
+        "r2": 0.7326,
+        "mape_mediane": 0.1366,
+        "n": 1485
       }
     }
   },
-  "version": "v001",
-  "previous_version": null,
+  "version": "v002",
+  "previous_version": "v001",
   "models": {
     "Maison": "gradient_boosting",
     "Appartement": "gradient_boosting"
   },
-  "duree_totale_s": 4.6
+  "duree_totale_s": 4.4
 }

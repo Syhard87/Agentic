@@ -1,12 +1,15 @@
 PY ?= python
 
-.PHONY: install data streets pipeline force eda batch app test demo
+.PHONY: install data data-2026 streets pipeline force eda batch app test demo
 
 install:            ## Installe les dépendances
 	$(PY) -m pip install -r requirements.txt
 
-data:               ## Télécharge DVF 77 et dépose le lot v1 dans data/incoming/
+data:               ## Télécharge DVF (07/2021-12/2025) et dépose le lot v1 dans data/incoming/
 	$(PY) scripts/build_base.py
+
+data-2026:          ## Dépose le lot v2 : DVF 1er semestre 2026 (après scripts/extract_dvf_national.py)
+	$(PY) scripts/build_base.py --periode 2026s1
 
 streets:            ## Construit le référentiel des rues (code postal + position) pour l'app
 	$(PY) scripts/build_streets.py

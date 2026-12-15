@@ -1,105 +1,105 @@
 {
   "version": "v002",
   "models": {
-    "Maison": "random_forest",
+    "Maison": "gradient_boosting",
     "Appartement": "gradient_boosting"
   },
   "metrics": {
     "Maison": {
-      "modele_retenu": "random_forest",
+      "modele_retenu": "gradient_boosting",
       "validation": {
         "baseline_lineaire": {
-          "rmse": 68354.0,
-          "mae": 43825.0,
-          "r2": 0.3454,
-          "mape_mediane": 0.2455,
-          "n": 2271
+          "rmse": 66880.0,
+          "mae": 42659.0,
+          "r2": 0.3288,
+          "mape_mediane": 0.2436,
+          "n": 2091
         },
         "random_forest": {
-          "rmse": 51545.0,
-          "mae": 37991.0,
-          "r2": 0.6278,
-          "mape_mediane": 0.2204,
-          "n": 2271
+          "rmse": 50560.0,
+          "mae": 37387.0,
+          "r2": 0.6164,
+          "mape_mediane": 0.2251,
+          "n": 2091
         },
         "gradient_boosting": {
-          "rmse": 52124.0,
-          "mae": 38577.0,
-          "r2": 0.6193,
-          "mape_mediane": 0.2265,
-          "n": 2271
+          "rmse": 50647.0,
+          "mae": 37382.0,
+          "r2": 0.6151,
+          "mape_mediane": 0.2252,
+          "n": 2091
         }
       },
       "test": {
-        "rmse": 49871.0,
-        "mae": 37004.0,
-        "r2": 0.6324,
-        "mape_mediane": 0.2216,
-        "n": 3743
+        "rmse": 51439.0,
+        "mae": 38105.0,
+        "r2": 0.5962,
+        "mape_mediane": 0.2282,
+        "n": 3385
       },
       "test_baseline": {
-        "rmse": 57414.0,
-        "mae": 41762.0,
-        "r2": 0.5128,
-        "mape_mediane": 0.253,
-        "n": 3743
+        "rmse": 57406.0,
+        "mae": 41791.0,
+        "r2": 0.4971,
+        "mape_mediane": 0.2504,
+        "n": 3385
       }
     },
     "Appartement": {
       "modele_retenu": "gradient_boosting",
       "validation": {
         "baseline_lineaire": {
-          "rmse": 29911.0,
-          "mae": 20937.0,
-          "r2": 0.6094,
-          "mape_mediane": 0.1898,
-          "n": 950
+          "rmse": 28810.0,
+          "mae": 20151.0,
+          "r2": 0.6193,
+          "mape_mediane": 0.1925,
+          "n": 869
         },
         "random_forest": {
-          "rmse": 26546.0,
-          "mae": 17787.0,
-          "r2": 0.6924,
-          "mape_mediane": 0.1515,
-          "n": 950
+          "rmse": 25604.0,
+          "mae": 17388.0,
+          "r2": 0.6993,
+          "mape_mediane": 0.1571,
+          "n": 869
         },
         "gradient_boosting": {
-          "rmse": 25692.0,
-          "mae": 17320.0,
-          "r2": 0.7118,
-          "mape_mediane": 0.1449,
-          "n": 950
+          "rmse": 24699.0,
+          "mae": 16873.0,
+          "r2": 0.7202,
+          "mape_mediane": 0.1564,
+          "n": 869
         }
       },
       "test": {
-        "rmse": 25200.0,
-        "mae": 16604.0,
-        "r2": 0.7601,
-        "mape_mediane": 0.1357,
-        "n": 1605
+        "rmse": 27435.0,
+        "mae": 16861.0,
+        "r2": 0.7377,
+        "mape_mediane": 0.1392,
+        "n": 1485
       },
       "test_baseline": {
-        "rmse": 32621.0,
-        "mae": 21226.0,
-        "r2": 0.5981,
-        "mape_mediane": 0.1788,
-        "n": 1605
+        "rmse": 32427.0,
+        "mae": 21193.0,
+        "r2": 0.6336,
+        "mape_mediane": 0.1851,
+        "n": 1485
       }
     }
   },
   "data": {
     "departement": "87",
     "zone": "Haute-Vienne",
-    "n_train": 21038,
-    "n_test": 5348,
-    "date_min": "2021-01-04",
-    "date_max": "2026-03-30",
+    "n_train": 19159,
+    "n_test": 4870,
+    "date_min": "2021-07-01",
+    "date_max": "2026-06-30",
     "batches": [
-      "v1_dvf_87_2021_2025",
-      "v2_synthetique"
+      "v1_dvf_87_2021s2_2025s2",
+      "v2_dvf_87_2026s1"
     ],
     "indice_source": "DVF (médiane prix/m² trimestrielle lissée)",
-    "indice_dernier_trimestre": "2026Q1"
+    "indice_dernier_trimestre": "2026Q2"
   },
-  "created_at": "2026-12-15T08:55:44+00:00",
-  "size_mb": 8.02
+  "created_at": "2026-12-15T13:35:11+00:00",
+  "size_mb": 0.42
 }

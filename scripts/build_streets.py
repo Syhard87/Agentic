@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src import config  # noqa: E402
 from src.streets import pretty  # noqa: E402
 
-COLS = ["id_mutation", "adresse_code_voie", "adresse_nom_voie", "code_postal", "code_commune", "latitude", "longitude"]
+COLS = ["id_mutation", "date_mutation", "adresse_code_voie", "adresse_nom_voie", "code_postal", "code_commune", "latitude", "longitude"]
 
 
 def main():
@@ -25,6 +25,7 @@ def main():
         sys.exit(f"Aucun fichier DVF brut dans {config.RAW_DIR} : lancez d'abord scripts/build_base.py")
     r = pd.concat([pd.read_csv(f, dtype=str, usecols=COLS) for f in files], ignore_index=True)
     r[["latitude", "longitude"]] = r[["latitude", "longitude"]].astype(float)
+    r = r[r["date_mutation"].between(*config.DVF_PERIOD)]  # fenêtre 07/2021 -> 06/2026
     (la0, la1), (lo0, lo1) = config.ZONE["lat_range"], config.ZONE["lon_range"]
     r = r.dropna(subset=["adresse_code_voie", "adresse_nom_voie", "code_postal", "latitude", "longitude"])
     r = r[r["latitude"].between(la0, la1) & r["longitude"].between(lo0, lo1)]

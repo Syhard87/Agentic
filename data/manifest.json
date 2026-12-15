@@ -1,14 +1,14 @@
 {
   "batches": [
     {
-      "batch": "v1_dvf_87_2021_2025",
-      "source_file": "v1_dvf_87_2021_2025.csv.gz",
-      "sha256": "2401b9a098ebcfb4",
-      "ingested_at": "2026-12-15T08:53:50+00:00",
+      "batch": "v1_dvf_87_2021s2_2025s2",
+      "source_file": "v1_dvf_87_2021s2_2025s2.csv.gz",
+      "sha256": "161350372d0f2450",
+      "ingested_at": "2026-12-15T13:34:59+00:00",
       "quality": {
-        "batch": "v1_dvf_87_2021_2025",
-        "n_rows": 26969,
-        "n_valid": 26969,
+        "batch": "v1_dvf_87_2021s2_2025s2",
+        "n_rows": 24068,
+        "n_valid": 24068,
         "n_quarantined": 0,
         "reasons": {
           "id_manquant": 0,
@@ -34,35 +34,35 @@
           "code_postal": 0.0,
           "code_commune": 0.0,
           "nom_commune": 0.0,
-          "longitude": 0.0072,
-          "latitude": 0.0072
+          "longitude": 0.0067,
+          "latitude": 0.0067
         },
         "warnings": [],
         "accepted": true,
-        "date_min": "2021-01-04",
+        "date_min": "2021-07-01",
         "date_max": "2025-12-31"
       },
       "status": "accepted"
     },
     {
-      "batch": "v2_synthetique",
-      "source_file": "v2_synthetique.csv",
-      "sha256": "f14c28fedee7811e",
-      "ingested_at": "2026-12-15T08:55:39+00:00",
+      "batch": "v2_dvf_87_2026s1",
+      "source_file": "v2_dvf_87_2026s1.csv.gz",
+      "sha256": "b8e3a53c610f8c0a",
+      "ingested_at": "2026-12-15T13:35:07+00:00",
       "quality": {
-        "batch": "v2_synthetique",
-        "n_rows": 2000,
-        "n_valid": 1980,
-        "n_quarantined": 20,
+        "batch": "v2_dvf_87_2026s1",
+        "n_rows": 2286,
+        "n_valid": 2286,
+        "n_quarantined": 0,
         "reasons": {
           "id_manquant": 0,
           "date_invalide": 0,
           "type_inconnu": 0,
-          "prix_manquant_ou_negatif": 7,
-          "surface_manquante_ou_nulle": 7,
+          "prix_manquant_ou_negatif": 0,
+          "surface_manquante_ou_nulle": 0,
           "pieces_invalides": 0,
           "terrain_negatif": 0,
-          "hors_departement": 6,
+          "hors_departement": 0,
           "coordonnees_hors_zone": 0,
           "doublon_dans_lot": 0,
           "deja_ingere": 0
@@ -72,20 +72,20 @@
           "date_mutation": 0.0,
           "type_local": 0.0,
           "valeur_fonciere": 0.0,
-          "surface_reelle_bati": 0.0035,
+          "surface_reelle_bati": 0.0,
           "nombre_pieces_principales": 0.0,
           "surface_terrain": 0.0,
           "nb_dependances": 0.0,
           "code_postal": 0.0,
           "code_commune": 0.0,
           "nom_commune": 0.0,
-          "longitude": 0.004,
-          "latitude": 0.004
+          "longitude": 0.0079,
+          "latitude": 0.0079
         },
         "warnings": [],
         "accepted": true,
-        "date_min": "2026-01-01",
-        "date_max": "2026-03-30"
+        "date_min": "2026-01-02",
+        "date_max": "2026-06-30"
       },
       "status": "accepted"
     }

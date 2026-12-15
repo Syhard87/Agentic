@@ -14,7 +14,7 @@
 # # CRISP-DM — itération 1 : régression linéaire (simple, L1, L2)
 #
 # Estimation du prix de vente des logements en **Haute-Vienne (87)** à partir des
-# données DVF 2021-2025. Cette itération couvre les phases 1 à 5 de CRISP-DM
+# données DVF de juillet 2021 à juin 2026. Cette itération couvre les phases 1 à 5 de CRISP-DM
 # (sans déploiement) avec trois modèles linéaires :
 #
 # - **LR simple** : régression linéaire par moindres carrés, sans pénalité ;
@@ -52,11 +52,12 @@ print("Département :", config.DEPARTEMENT, config.ZONE["nom"])
 
 # %% [markdown]
 # ## 2. Compréhension des données
-# On n'utilise que le lot **réel** v1 (DVF), pas les lots synthétiques de la démo MLOps.
+# Les deux lots sont des données **réelles** DVF : v1 (07/2021 → 12/2025) et v2 (1er semestre 2026).
 
 # %%
 raw = load_batches()
-raw = raw[raw["batch"].str.startswith("v1")].reset_index(drop=True)
+raw = raw.reset_index(drop=True)
+RESULTS["periode"] = [str(raw["date_mutation"].min().date()), str(raw["date_mutation"].max().date())]
 RESULTS["n_brut"] = len(raw)
 RESULTS["repartition"] = raw["type_local"].value_counts().to_dict()
 RESULTS["manquants"] = {c: round(float(v), 4) for c, v in raw.isna().mean().items() if v > 0}
@@ -166,13 +167,16 @@ pd.concat({t: pd.DataFrame(v).T for t, v in RESULTS["metriques"].items()})
 
 # %% [markdown]
 # ### Référence non linéaire
-# Pour situer ces modèles : le Gradient Boosting du pipeline (modèle v001),
+# Pour situer ces modèles : le Gradient Boosting du pipeline (modèle en production),
 # évalué sur le même jeu de test.
 
 # %%
 import joblib  # noqa: E402
 
-gb = joblib.load(ROOT / "models" / "registry" / "v001" / "bundle.joblib")
+from src import registry  # noqa: E402
+
+gb = registry.load()
+RESULTS["reference_version"] = registry.current_version()
 RESULTS["reference_gb"] = {}
 for t in config.TYPES_LOCAL:
     te = test[test["type_local"] == t]

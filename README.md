@@ -1,7 +1,8 @@
 # Estimation immobilière — Haute-Vienne (87)
 
 Moteur d'estimation du prix de vente d'une maison ou d'un appartement, entraîné sur
-les **Demandes de Valeurs Foncières (DVF)** 2021-2025. Le pipeline est **automatisé** :
+les **Demandes de Valeurs Foncières (DVF)** de juillet 2021 à juin 2026 (les cinq
+ans publiés par la DGFiP). Le pipeline est **automatisé** :
 déposer un nouveau lot de données suffit à relancer qualité → réentraînement →
 évaluation → artefact versionné → redéploiement.
 
@@ -10,14 +11,14 @@ déposer un nouveau lot de données suffit à relancer qualité → réentraîne
 > Branche `dept-87`. La branche `main` contient la même chaîne appliquée à la
 > Seine-et-Marne (77), l'une des zones proposées par le sujet.
 
-- Le marché est majoritairement composé de maisons : **19 450 maisons** pour
-  **7 500 appartements** vendus. Il y a assez de ventes de chaque type pour
+- Le marché est majoritairement composé de maisons : **18 980 maisons** pour
+  **7 374 appartements** vendus. Il y a assez de ventes de chaque type pour
   entraîner deux modèles séparés.
 - Le marché est très contrasté : l'agglomération de Limoges (Couzeix, Panazol,
   Feytiat…) dépasse 1 900 €/m², alors que les communes rurales du nord du
   département descendent sous 800 €/m². La géographie est donc un vrai enjeu de
   modélisation.
-- Le volume est plus petit (~27 000 ventes) et un entraînement complet prend
+- Le volume est plus petit (~26 000 ventes) et un entraînement complet prend
   ~5 s.
 
 ### Changer de département
@@ -37,12 +38,16 @@ lat/lon), puis repars de données vides et lance `make data && make pipeline`.
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-make data       # télécharge DVF 87 (2021-2025) -> lot v1 dans data/incoming/
+make data       # télécharge DVF 87 (07/2021-12/2025) -> lot v1 dans data/incoming/
 make pipeline   # qualité -> entraînement -> évaluation -> artefact -> mise en prod
+# 1er semestre 2026 : fichier national seulement (voir « Données »)
+python scripts/extract_dvf_national.py   # -> data/raw/dvf_87_2026s1.csv.gz
+make data-2026  # lot v2 dans data/incoming/
+make pipeline   # réentraînement, duel v001 / v002
 make app        # http://localhost:5000
 ```
 
-> Le dépôt contient déjà le lot v1 ingéré et le modèle `v001` en production :
+> Le dépôt contient déjà les lots v1 et v2 ingérés et le modèle `v002` en production :
 > `make app` fonctionne directement après `pip install`.
 
 ## Structure
@@ -59,8 +64,10 @@ src/
   pipeline.py    orchestrateur (CLI)
 app/             Flask : formulaire, API JSON, bouton « Relancer le pipeline »
 scripts/
-  build_base.py      construit le lot v1 (DVF)
-  generate_batch.py  génère un lot synthétique (v2, v3…) pour la phase B
+  build_base.py      construit un lot DVF réel : v1 (07/2021-12/2025) ou v2 (--periode 2026s1)
+  extract_dvf_national.py  extrait le département du fichier DVF national (1er semestre 2026)
+  build_streets.py   référentiel des rues (code postal + position) pour l'app
+  generate_batch.py  lot synthétique pour tester les garde-fous
   eda.py             analyse exploratoire -> reports/eda.md + figures
 data/
   incoming/   zone de dépôt surveillée (déclencheur)
@@ -79,7 +86,15 @@ reports/
 ## Données et prétraitement
 
 **Source :** [DVF géolocalisées](https://files.data.gouv.fr/geo-dvf/latest/csv/)
-(data.gouv.fr), département 87, années 2021 à 2025.
+(data.gouv.fr), département 87, du 1er juillet 2021 au 30 juin 2026 (`config.DVF_PERIOD`).
+
+- Lot **v1** : fichiers départementaux 2021 à 2025, filtrés à partir du 1er juillet
+  2021 (24 068 ventes, `scripts/build_base.py`).
+- Lot **v2** : 1er semestre 2026 (2 286 ventes). Les fichiers par département de
+  files.data.gouv.fr s'arrêtent à 2025 : ce semestre n'existe qu'en fichier
+  national (`full-2026-s1.csv.gz`). `scripts/extract_dvf_national.py` en extrait le
+  département ; l'option `--fichier` accepte un fichier déjà téléchargé avec le
+  navigateur. Puis `python scripts/build_base.py --periode 2026s1`.
 
 **Agrégation des mutations** (`src/dvf.py`) : dans DVF, une vente peut s'étaler sur
 plusieurs lignes (parcelles, lots, dépendances), alors que `valeur_fonciere` est le
@@ -105,7 +120,7 @@ prix **total** de la vente. Les règles appliquées :
 | Prix au m² | 300 – 12 000 €/m², puis rognage des 1 % extrêmes par type |
 | Coordonnées manquantes (1 %) | remplacées par le centroïde de la commune |
 
-**Actualisation des prix :** les prix de 2021 et de 2025 ne sont pas comparables
+**Actualisation des prix :** les prix de 2021 et de 2026 ne sont pas comparables
 (pic en 2022, puis baisse). Chaque prix est donc ramené au dernier trimestre
 connu, à l'aide d'un indice trimestriel par type de bien :
 - les **indices Notaires-INSEE**, si le fichier `data/external/insee_indices.csv`
@@ -122,7 +137,7 @@ ventes dans la commune.
 toujours dans le même ensemble quand on ajoute des lots, ce qui permet de comparer
 honnêtement l'ancien et le nouveau modèle sur les mêmes ventes de test.
 
-## Modélisation et métriques (v001, jeu de test)
+## Modélisation et métriques (v002, jeu de test)
 
 Il y a un modèle par type de bien. La cible est log(prix actualisé). Le meilleur
 candidat est choisi sur un jeu de validation interne au train ; à 1 % de RMSE près,
@@ -131,16 +146,16 @@ le Gradient Boosting est préféré au Random Forest, car son artefact est envir
 
 | Type | Modèle | RMSE | MAE | R² |
 |---|---|---|---|---|
-| Maison | baseline linéaire | 57 021 € | 41 363 € | 0,512 |
-| Maison | Gradient Boosting | 50 447 € | 37 541 € | **0,618** |
-| Appartement | baseline linéaire | 32 633 € | 21 128 € | 0,605 |
-| Appartement | Gradient Boosting | 25 310 € | 16 571 € | **0,763** |
+| Maison | baseline linéaire | 57 406 € | 41 791 € | 0,497 |
+| Maison | Gradient Boosting | 51 439 € | 38 105 € | **0,596** |
+| Appartement | baseline linéaire | 32 427 € | 21 193 € | 0,634 |
+| Appartement | Gradient Boosting | 27 435 € | 16 861 € | **0,738** |
 
 Les scores sont plus bas que dans le 77 (R² 0,70 et 0,81), pour deux raisons :
 il y a 3 fois moins de ventes, et le marché rural est très hétérogène (état des
 biens, maisons à rénover). DVF ne contient aucune variable sur l'état du bien.
 
-Le détail complet se trouve dans `models/registry/v001/metrics.json`, et l'EDA dans
+Le détail complet se trouve dans `models/registry/v002/metrics.json`, et l'EDA dans
 [`reports/eda.md`](reports/eda.md).
 
 ## Pipeline automatisé (phase B)
@@ -175,10 +190,15 @@ flowchart LR
 
 ### Démontrer la phase B
 
+Sur cette branche, la phase B tourne sur de **vraies** nouvelles données : le lot v1
+(07/2021 → 12/2025) a produit `v001`, puis le lot v2 (DVF du 1er semestre 2026) a
+déclenché le réentraînement.
+
 ```bash
-python scripts/generate_batch.py --name v2 --n 4000   # nouvelles ventes datées 2026, +4 %
-git add data/incoming/v2_synthetique.csv
-git commit -m "data: lot v2"
+python scripts/extract_dvf_national.py --fichier full-2026-s1.csv.gz
+python scripts/build_base.py --periode 2026s1    # -> data/incoming/v2_dvf_87_2026s1.csv.gz
+git add data/incoming/v2_dvf_87_2026s1.csv.gz
+git commit -m "data: lot v2 (DVF 2026-S1)"
 git push
 ```
 
@@ -187,30 +207,33 @@ Ensuite, dans l'onglet **Actions** du dépôt :
 2. son résumé affiche les étapes, leurs durées et le tableau baseline / champion /
    challenger ;
 3. les logs sont téléchargeables en artefact CI ;
-4. le bot commite le modèle `v002` et le passe en production.
+4. le bot commite le nouveau modèle et le passe en production.
 
-Résultat sur cette branche : [run GitHub Actions n° 6](https://github.com/Syhard87/Agentic/actions/runs/49502154200),
-déclenché par le push du lot v2 (2 000 ventes synthétiques du 1er trimestre 2026,
-avec +4 % et 1 % de lignes invalides injectées). Le lot est accepté avec 1 980
-lignes valides ; les 20 lignes invalides vont en quarantaine. La v002 est promue.
+Résultat (run `20261215T133507Z`, `reports/runs/`) : le lot v2 est accepté (2 286
+ventes valides, aucune en quarantaine) et la v002 est promue.
 
 | | v001 | v002 |
 |---|---|---|
-| RMSE Maison (même test) | 50 591 € | 49 871 € |
-| RMSE Appartement (même test) | 25 204 € | 25 200 € |
-| Modèle retenu Maison / Appartement | GB / GB | RF / GB |
-| Indice Maison (prix/m² lissé, dernier trimestre) | 1 509 € (2025T4) | 1 538 € (2026T1) |
-| Estimation moyenne, ~5 000 biens du test : Maison | — | **+2,5 %** (médiane +2,2 %) |
-| Estimation moyenne, ~5 000 biens du test : Appartement | — | **+2,0 %** (médiane +1,8 %) |
-| Maison 100 m², 5 p., 500 m² terrain, Limoges | 199 300 € | 195 700 € |
-| Appartement 60 m², 3 p., Limoges | 72 500 € | 67 700 € |
+| Données | 07/2021 → 12/2025 | 07/2021 → 06/2026 |
+| RMSE Maison (même test) | 50 872 € | 51 439 € (+1,1 %, dans la tolérance de 5 %) |
+| RMSE Appartement (même test) | 27 702 € | 27 435 € |
+| Modèle retenu Maison / Appartement | GB / GB | GB / GB |
+| Indice Maison (prix/m² lissé, dernier trimestre) | 1 509 € (2025T4) | 1 503 € (2026T2) |
+| Indice Appartement | 1 498 € (2025T4) | 1 481 € (2026T2) |
+| Estimation moyenne, ~4 900 biens du test : Maison | — | **−0,9 %** (10e-90e centile : −7 % / +7 %) |
+| Estimation moyenne, ~4 900 biens du test : Appartement | — | **−1,6 %** (−7 % / +5 %) |
+| Maison 100 m², 5 p., 500 m² terrain, Limoges | 212 400 € | 211 100 € |
+| Appartement 60 m², 3 p., Limoges | 88 700 € | 85 900 € |
 
-En moyenne, la v002 suit la hausse des prix injectée dans le lot. Un bien isolé
-peut cependant varier de ±10 % d'une version à l'autre (10e-90e centile :
-−8 % / +13 % pour les maisons), car le modèle est réentraîné et le modèle Maison
-est passé du Gradient Boosting au Random Forest. Les deux exemples de Limoges
-tombent dans la partie basse de cette variation. Pour comparer deux versions, il
-faut donc regarder l'écart moyen sur un jeu de biens, pas un exemple isolé.
+La v002 suit le léger recul des prix du 1er semestre 2026. Pour les maisons, sa
+RMSE est un peu moins bonne que celle de la v001, mais reste dans la tolérance :
+le garde-fou des 5 % évite de bloquer un modèle à jour pour un écart de cet ordre.
+Un bien isolé peut varier de plusieurs pour cent d'une version à l'autre : pour
+comparer deux versions, il faut regarder l'écart moyen sur un jeu de biens.
+
+Le script `scripts/generate_batch.py` génère toujours un lot synthétique pour
+tester les garde-fous (lignes invalides, dérive de prix), mais il n'est plus
+utilisé pour les modèles servis.
 
 ## Déploiement cloud (optionnel)
 
@@ -229,7 +252,7 @@ choisir **le code postal** (Limoges : 87000, 87100, 87280) et **la rue**, avec
 une liste de suggestions.
 
 Les rues viennent des ventes DVF elles-mêmes : `scripts/build_streets.py` construit
-`data/external/rues_87.csv.gz` (20 382 rues, dont 1 476 à Limoges), avec pour
+`data/external/rues_87.csv.gz` (20 269 rues, dont 1 467 à Limoges), avec pour
 chaque rue son code postal et la position médiane des ventes. Ce fichier ne
 contient ni prix ni personne.
 
@@ -237,14 +260,14 @@ Gain mesuré sur les ventes de Limoges du jeu de test (modèle v002) :
 
 | Position donnée au modèle | Appartements : R² | Erreur médiane | Maisons : R² | Erreur médiane |
 |---|---|---|---|---|
-| Centre de la commune, code postal 87100 (avant) | 0,680 | 18,4 % | 0,522 | 17,3 % |
-| Centre de la commune, bon code postal | 0,695 | 17,7 % | 0,558 | 17,1 % |
-| **Centre de la rue, bon code postal** | **0,760** | **14,1 %** | **0,575** | **16,6 %** |
-| Coordonnées exactes de la vente | 0,769 | 13,6 % | 0,578 | 17,0 % |
+| Centre de la commune, code postal 87100 (avant) | 0,666 | 18,1 % | 0,485 | 17,7 % |
+| Centre de la commune, bon code postal | 0,676 | 18,6 % | 0,533 | 17,6 % |
+| **Centre de la rue, bon code postal** | **0,734** | **14,2 %** | **0,539** | **17,5 %** |
+| Coordonnées exactes de la vente | 0,743 | 14,0 % | 0,539 | 17,6 % |
 
-Exemple, appartement de 65 m², 3 pièces : 51 000 € rue Marcel Madoumier (87100),
-110 100 € rue Montmailler (87000). Les ventes réelles de ces deux rues sont à
-826 et 1 758 €/m².
+Exemple, appartement de 65 m², 3 pièces : 51 500 € rue Marcel Madoumier (87100),
+104 800 € rue Montmailler (87000). Les ventes réelles de ces deux rues sont à
+793 et 1 668 €/m² (médianes actualisées).
 
 ## API
 

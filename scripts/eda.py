@@ -43,15 +43,15 @@ def save(fig, name):
 
 
 raw = load_batches()
-raw = raw[raw["batch"].str.startswith("v1")]  # EDA sur le lot réel DVF
+# Tous les lots sont réels (DVF 07/2021 -> 06/2026)
 clean, counts = apply_rules(raw)
 Z = f"{config.ZONE['nom']} ({config.DEPARTEMENT})"
-years = f"{config.DVF_YEARS[0]}-{config.DVF_YEARS[-1]}"
+years = "07/2021 – 06/2026"
 md = [f"# EDA — DVF {Z}, {years}", ""]
 
 # --- Description du jeu ------------------------------------------------------
 md += ["## 1. Description", "",
-       f"- Lot v1 (après agrégation des mutations) : **{len(raw):,} ventes** x {raw.shape[1]} colonnes".replace(",", " "),
+       f"- Lots v1 + v2 (après agrégation des mutations) : **{len(raw):,} ventes** x {raw.shape[1]} colonnes".replace(",", " "),
        f"- Période : {raw['date_mutation'].min().date()} → {raw['date_mutation'].max().date()}",
        f"- Répartition : {raw['type_local'].value_counts().to_dict()}",
        f"- Communes : {raw['code_commune'].nunique()}", "",
@@ -102,13 +102,17 @@ md += ["", f"![prix surface]({save(fig, 'distribution_prix_surface.png')})"]
 q = clean.assign(q=clean["date_mutation"].dt.to_period("Q").dt.to_timestamp())
 g = q.groupby(["q", "type_local"]).agg(n=("id_mutation", "size"), pm2=("prix_m2", "median")).reset_index()
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
+last = g[g["q"] == g["q"].max()].set_index("type_local")
 for t, c in COLORS.items():
     d = g[g["type_local"] == t]
     axes[0].plot(d["q"], d["n"], color=c, linewidth=2)
     axes[1].plot(d["q"], d["pm2"], color=c, linewidth=2)
-    for ax, y in [(axes[0], d["n"]), (axes[1], d["pm2"])]:
-        ax.annotate(t, (d["q"].iloc[-1], y.iloc[-1]), xytext=(4, 0), textcoords="offset points",
-                    va="center", color=INK)
+    for ax, col in [(axes[0], "n"), (axes[1], "pm2")]:
+        y = d[col]
+        # étiquettes de fin de courbe : celle du haut au-dessus, l'autre en dessous
+        up = last[col].get(t, 0) >= last[col].drop(t).max()
+        ax.annotate(t, (d["q"].iloc[-1], y.iloc[-1]), xytext=(4, 6 if up else -6),
+                    textcoords="offset points", va="bottom" if up else "top", color=INK)
 axes[0].set_title("Ventes par trimestre")
 axes[1].set_title("Prix au m² médian par trimestre (€)")
 axes[1].yaxis.set_major_formatter(fmt_eur)

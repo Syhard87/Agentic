@@ -1,34 +1,38 @@
 {
-  "n_brut": 26969,
+  "periode": [
+    "2021-07-01",
+    "2026-06-30"
+  ],
+  "n_brut": 26354,
   "repartition": {
-    "Maison": 19450,
-    "Appartement": 7519
+    "Maison": 18980,
+    "Appartement": 7374
   },
   "manquants": {
     "code_postal": 0.0,
-    "longitude": 0.0072,
-    "latitude": 0.0072
+    "longitude": 0.0068,
+    "latitude": 0.0068
   },
   "nettoyage": {
-    "initial": 26969,
+    "initial": 26354,
     "type_non_logement": 0,
-    "prix_hors_bornes": 570,
-    "surface_hors_bornes": 50,
+    "prix_hors_bornes": 539,
+    "surface_hors_bornes": 49,
     "pieces_hors_bornes": 36,
-    "terrain_hors_bornes": 805,
-    "prix_m2_hors_bornes": 441,
-    "prix_m2_quantiles_extremes": 502,
+    "terrain_hors_bornes": 790,
+    "prix_m2_hors_bornes": 418,
+    "prix_m2_quantiles_extremes": 493,
     "coordonnees_manquantes": 0,
-    "final": 24565
+    "final": 24029
   },
   "split": {
-    "train": 19597,
-    "test": 4968
+    "train": 19159,
+    "test": 4870
   },
   "vif": {
     "Maison": {
-      "prix_m2_ref_cp": 12.1,
-      "prix_m2_ref_commune": 12.0,
+      "prix_m2_ref_cp": 12.0,
+      "prix_m2_ref_commune": 11.7,
       "surface_reelle_bati": 8.1,
       "nombre_pieces_principales": 7.4,
       "surface_par_piece": 4.3,
@@ -39,13 +43,13 @@
       "longitude": 1.0
     },
     "Appartement": {
-      "nombre_pieces_principales": 15.8,
-      "surface_reelle_bati": 13.1,
-      "surface_par_piece": 4.2,
+      "nombre_pieces_principales": 16.7,
+      "surface_reelle_bati": 13.9,
+      "surface_par_piece": 4.3,
       "prix_m2_ref_commune": 1.5,
       "prix_m2_ref_cp": 1.3,
       "latitude": 1.2,
-      "nb_dependances": 1.1,
+      "nb_dependances": 1.2,
       "n_ventes_commune": 1.1,
       "longitude": 1.0
     }
@@ -53,260 +57,261 @@
   "metriques": {
     "Maison": {
       "LR univariée (surface)": {
-        "rmse": 72159.0,
-        "mae": 54374.0,
-        "r2": 0.218,
-        "mape_mediane": 0.3326,
-        "n": 3475
+        "rmse": 71852.0,
+        "mae": 54147.0,
+        "r2": 0.2122,
+        "mape_mediane": 0.3302,
+        "n": 3385
       },
       "LR simple (OLS)": {
-        "rmse": 57021.0,
-        "mae": 41363.0,
-        "r2": 0.5117,
-        "mape_mediane": 0.25,
-        "n": 3475
+        "rmse": 57406.0,
+        "mae": 41791.0,
+        "r2": 0.4971,
+        "mape_mediane": 0.2504,
+        "n": 3385
       },
       "LR L1 (Lasso)": {
-        "rmse": 57021.0,
-        "mae": 41363.0,
-        "r2": 0.5117,
-        "mape_mediane": 0.25,
-        "n": 3475
+        "rmse": 57406.0,
+        "mae": 41791.0,
+        "r2": 0.4971,
+        "mape_mediane": 0.2504,
+        "n": 3385
       },
       "LR L2 (Ridge)": {
-        "rmse": 56993.0,
-        "mae": 41358.0,
-        "r2": 0.5121,
-        "mape_mediane": 0.2498,
-        "n": 3475
+        "rmse": 57349.0,
+        "mae": 41778.0,
+        "r2": 0.4981,
+        "mape_mediane": 0.2504,
+        "n": 3385
       }
     },
     "Appartement": {
       "LR univariée (surface)": {
-        "rmse": 34251.0,
-        "mae": 22588.0,
-        "r2": 0.5652,
-        "mape_mediane": 0.1927,
-        "n": 1493
+        "rmse": 33359.0,
+        "mae": 22499.0,
+        "r2": 0.6122,
+        "mape_mediane": 0.1967,
+        "n": 1485
       },
       "LR simple (OLS)": {
-        "rmse": 32633.0,
-        "mae": 21128.0,
-        "r2": 0.6053,
-        "mape_mediane": 0.1789,
-        "n": 1493
+        "rmse": 32427.0,
+        "mae": 21193.0,
+        "r2": 0.6336,
+        "mape_mediane": 0.1851,
+        "n": 1485
       },
       "LR L1 (Lasso)": {
-        "rmse": 32401.0,
-        "mae": 21138.0,
-        "r2": 0.6109,
-        "mape_mediane": 0.1793,
-        "n": 1493
+        "rmse": 31757.0,
+        "mae": 21152.0,
+        "r2": 0.6486,
+        "mape_mediane": 0.1853,
+        "n": 1485
       },
       "LR L2 (Ridge)": {
-        "rmse": 32571.0,
-        "mae": 21128.0,
-        "r2": 0.6068,
-        "mape_mediane": 0.1793,
-        "n": 1493
+        "rmse": 32169.0,
+        "mae": 21177.0,
+        "r2": 0.6394,
+        "mape_mediane": 0.1856,
+        "n": 1485
       }
     }
   },
   "coefs": {
     "Maison": {
       "LR univariée (surface)": {
-        "surface_reelle_bati": 0.3377
+        "surface_reelle_bati": 0.3345
       },
       "LR simple (OLS)": {
-        "surface_reelle_bati": 0.2262,
-        "nombre_pieces_principales": 0.0848,
-        "surface_par_piece": 0.0164,
-        "log_surface_terrain": 0.0941,
-        "nb_dependances": 0.0062,
-        "latitude": -0.0193,
-        "longitude": -0.0109,
-        "prix_m2_ref_commune": 0.2443,
-        "prix_m2_ref_cp": 0.0597,
-        "n_ventes_commune": 0.012
+        "surface_reelle_bati": 0.2188,
+        "nombre_pieces_principales": 0.0907,
+        "surface_par_piece": 0.0189,
+        "log_surface_terrain": 0.0936,
+        "nb_dependances": 0.007,
+        "latitude": -0.0195,
+        "longitude": -0.0103,
+        "prix_m2_ref_commune": 0.2416,
+        "prix_m2_ref_cp": 0.059,
+        "n_ventes_commune": 0.0138
       },
       "LR L1 (Lasso)": {
-        "surface_reelle_bati": 0.2262,
-        "nombre_pieces_principales": 0.0848,
-        "surface_par_piece": 0.0164,
-        "log_surface_terrain": 0.0941,
-        "nb_dependances": 0.0062,
-        "latitude": -0.0193,
-        "longitude": -0.0109,
-        "prix_m2_ref_commune": 0.2443,
-        "prix_m2_ref_cp": 0.0597,
-        "n_ventes_commune": 0.012
+        "surface_reelle_bati": 0.2188,
+        "nombre_pieces_principales": 0.0907,
+        "surface_par_piece": 0.0189,
+        "log_surface_terrain": 0.0936,
+        "nb_dependances": 0.007,
+        "latitude": -0.0195,
+        "longitude": -0.0103,
+        "prix_m2_ref_commune": 0.2416,
+        "prix_m2_ref_cp": 0.059,
+        "n_ventes_commune": 0.0138
       },
       "LR L2 (Ridge)": {
-        "surface_reelle_bati": 0.2253,
-        "nombre_pieces_principales": 0.0856,
-        "surface_par_piece": 0.0169,
-        "log_surface_terrain": 0.0939,
-        "nb_dependances": 0.0062,
-        "latitude": -0.0193,
-        "longitude": -0.0109,
-        "prix_m2_ref_commune": 0.2424,
-        "prix_m2_ref_cp": 0.0614,
-        "n_ventes_commune": 0.012
+        "surface_reelle_bati": 0.2167,
+        "nombre_pieces_principales": 0.0924,
+        "surface_par_piece": 0.0201,
+        "log_surface_terrain": 0.0932,
+        "nb_dependances": 0.007,
+        "latitude": -0.0194,
+        "longitude": -0.0102,
+        "prix_m2_ref_commune": 0.237,
+        "prix_m2_ref_cp": 0.0632,
+        "n_ventes_commune": 0.0138
       }
     },
     "Appartement": {
       "LR univariée (surface)": {
-        "surface_reelle_bati": 0.3719
+        "surface_reelle_bati": 0.3736
       },
       "LR simple (OLS)": {
-        "surface_reelle_bati": 0.3813,
-        "nombre_pieces_principales": -0.0222,
-        "surface_par_piece": 0.0002,
-        "nb_dependances": 0.0404,
-        "latitude": -0.0183,
-        "longitude": 0.003,
-        "prix_m2_ref_commune": 0.0305,
-        "prix_m2_ref_cp": 0.0659,
-        "n_ventes_commune": 0.0086
+        "surface_reelle_bati": 0.3794,
+        "nombre_pieces_principales": -0.0194,
+        "surface_par_piece": 0.0019,
+        "nb_dependances": 0.0418,
+        "latitude": -0.0208,
+        "longitude": 0.0014,
+        "prix_m2_ref_commune": 0.0324,
+        "prix_m2_ref_cp": 0.0647,
+        "n_ventes_commune": 0.0083
       },
       "LR L1 (Lasso)": {
-        "surface_reelle_bati": 0.3605,
+        "surface_reelle_bati": 0.3609,
         "nombre_pieces_principales": -0.0,
-        "surface_par_piece": 0.0084,
-        "nb_dependances": 0.0383,
-        "latitude": -0.0155,
-        "longitude": 0.0018,
-        "prix_m2_ref_commune": 0.0282,
-        "prix_m2_ref_cp": 0.0658,
-        "n_ventes_commune": 0.0062
+        "surface_par_piece": 0.0089,
+        "nb_dependances": 0.0398,
+        "latitude": -0.0179,
+        "longitude": 0.0002,
+        "prix_m2_ref_commune": 0.03,
+        "prix_m2_ref_cp": 0.0646,
+        "n_ventes_commune": 0.006
       },
       "LR L2 (Ridge)": {
-        "surface_reelle_bati": 0.3758,
-        "nombre_pieces_principales": -0.0163,
-        "surface_par_piece": 0.0028,
-        "nb_dependances": 0.0403,
-        "latitude": -0.0182,
-        "longitude": 0.003,
-        "prix_m2_ref_commune": 0.0305,
-        "prix_m2_ref_cp": 0.066,
-        "n_ventes_commune": 0.0085
+        "surface_reelle_bati": 0.3714,
+        "nombre_pieces_principales": -0.011,
+        "surface_par_piece": 0.0057,
+        "nb_dependances": 0.0416,
+        "latitude": -0.0207,
+        "longitude": 0.0015,
+        "prix_m2_ref_commune": 0.0323,
+        "prix_m2_ref_cp": 0.0648,
+        "n_ventes_commune": 0.0081
       }
     }
   },
   "alpha": {
     "Maison": {
       "LR L1 (Lasso)": 1e-07,
-      "LR L2 (Ridge)": 11.689518164985776
+      "LR L2 (Ridge)": 29.82471286216888
     },
     "Appartement": {
       "LR L1 (Lasso)": 0.0017912844546220021,
-      "LR L2 (Ridge)": 6.260516572014821
+      "LR L2 (Ridge)": 8.554672535565684
     }
   },
   "cv_r2": {
     "Maison": {
       "LR univariée (surface)": [
-        0.3034,
-        0.0065
+        0.3005,
+        0.0124
       ],
       "LR simple (OLS)": [
-        0.548,
-        0.009
+        0.5458,
+        0.0134
       ],
       "LR L1 (Lasso)": [
-        0.548,
-        0.009
+        0.5458,
+        0.0133
       ],
       "LR L2 (Ridge)": [
-        0.548,
-        0.009
+        0.5458,
+        0.0134
       ]
     },
     "Appartement": {
       "LR univariée (surface)": [
-        0.6006,
-        0.0219
+        0.5991,
+        0.0197
       ],
       "LR simple (OLS)": [
-        0.6388,
-        0.0187
+        0.6376,
+        0.0172
       ],
       "LR L1 (Lasso)": [
-        0.6389,
-        0.019
+        0.6376,
+        0.0171
       ],
       "LR L2 (Ridge)": [
-        0.6388,
-        0.0189
+        0.6375,
+        0.0172
       ]
     }
   },
+  "reference_version": "v002",
   "reference_gb": {
     "Maison": {
-      "rmse": 50447.0,
-      "mae": 37541.0,
-      "r2": 0.6178,
-      "mape_mediane": 0.2256,
-      "n": 3475
+      "rmse": 51439.0,
+      "mae": 38105.0,
+      "r2": 0.5962,
+      "mape_mediane": 0.2282,
+      "n": 3385
     },
     "Appartement": {
-      "rmse": 25310.0,
-      "mae": 16571.0,
-      "r2": 0.7626,
-      "mape_mediane": 0.1333,
-      "n": 1493
+      "rmse": 27435.0,
+      "mae": 16861.0,
+      "r2": 0.7377,
+      "mape_mediane": 0.1392,
+      "n": 1485
     }
   },
   "std_features": {
     "Maison": {
-      "surface_reelle_bati": 38.38,
+      "surface_reelle_bati": 38.19,
       "nombre_pieces_principales": 1.32,
-      "surface_par_piece": 8.12,
-      "log_surface_terrain": 1.57,
+      "surface_par_piece": 8.1,
+      "log_surface_terrain": 1.56,
       "nb_dependances": 0.52,
       "latitude": 0.17,
       "longitude": 0.21,
-      "prix_m2_ref_commune": 336.78,
-      "prix_m2_ref_cp": 379.5,
-      "n_ventes_commune": 2794.24
+      "prix_m2_ref_commune": 329.11,
+      "prix_m2_ref_cp": 369.94,
+      "n_ventes_commune": 2708.61
     },
     "Appartement": {
-      "surface_reelle_bati": 24.81,
-      "nombre_pieces_principales": 1.14,
-      "surface_par_piece": 5.9,
+      "surface_reelle_bati": 25.01,
+      "nombre_pieces_principales": 1.15,
+      "surface_par_piece": 5.8,
       "log_surface_terrain": 0.0,
-      "nb_dependances": 0.83,
+      "nb_dependances": 0.82,
       "latitude": 0.04,
       "longitude": 0.04,
-      "prix_m2_ref_commune": 61.45,
-      "prix_m2_ref_cp": 134.95,
-      "n_ventes_commune": 1855.21
+      "prix_m2_ref_commune": 59.86,
+      "prix_m2_ref_cp": 128.78,
+      "n_ventes_commune": 1797.76
     }
   },
   "biais_deciles": {
     "Maison": [
-      107.2,
-      33.0,
-      9.1,
-      1.5,
-      -7.9,
-      -14.0,
-      -14.0,
-      -16.7,
-      -23.5,
-      -26.3
+      106.5,
+      34.6,
+      9.8,
+      0.4,
+      -8.5,
+      -12.8,
+      -13.5,
+      -16.0,
+      -24.7,
+      -26.6
     ],
     "Appartement": [
-      31.3,
-      8.5,
-      9.1,
-      0.9,
-      -2.6,
-      -7.5,
-      -8.6,
-      -13.8,
-      -17.1,
-      -23.6
+      35.8,
+      8.9,
+      6.6,
+      -2.2,
+      -3.3,
+      -5.3,
+      -10.3,
+      -12.2,
+      -20.2,
+      -24.4
     ]
   }
 }

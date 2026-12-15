@@ -17,7 +17,13 @@ DEPARTEMENT = os.environ.get("DEPARTEMENT", "87")
 if DEPARTEMENT not in ZONES:
     raise ValueError(f"Département {DEPARTEMENT} non configuré : ajoutez-le à ZONES dans src/config.py")
 ZONE = ZONES[DEPARTEMENT]
-DVF_YEARS = [2021, 2022, 2023, 2024, 2025]  # 5 dernières années disponibles
+# Fenêtre DVF officielle (5 ans glissants publiés par la DGFiP) : 07/2021 -> 06/2026.
+DVF_PERIOD = ("2021-07-01", "2026-06-30")
+# Lot v1 (base) : fichiers annuels par département, filtrés sur la fenêtre.
+DVF_YEARS = [2021, 2022, 2023, 2024, 2025]
+# Lot v2 (nouvelles données réelles) : 1er semestre 2026, extrait du fichier
+# national par scripts/extract_dvf_national.py -> data/raw/dvf_<dep>_2026s1.csv.gz
+DVF_NEW_PERIODS = ["2026s1"]
 DVF_URL = "https://files.data.gouv.fr/geo-dvf/latest/csv/{year}/departements/{dep}.csv.gz"
 
 # --- Chemins ----------------------------------------------------------------
