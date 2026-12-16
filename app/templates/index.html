@@ -35,7 +35,10 @@
   td.n { text-align:right; }
   pre { background:#10151f; color:#d7dde8; padding:12px; border-radius:6px; font-size:.75rem; max-height: 280px; overflow:auto; white-space: pre-wrap; }
   .badge { display:inline-block; padding: 2px 8px; border-radius: 99px; background:#eef4fd; color: var(--accent); font-size:.8rem; font-weight:600; }
-  #terrain-field[hidden] { display:none; }
+  #terrain-field[hidden], #dpe-fields[hidden] { display:none; }
+  .compare strong { white-space:nowrap; }
+  .compare { margin-top:12px; padding:10px 12px; background:#f6f7f9; border-radius:6px; font-size:.9rem; color:var(--muted); }
+  tr.best td { font-weight:600; color: var(--ok); }
   .hint { font-size:.8rem; }
 </style>
 </head>
@@ -78,13 +81,36 @@
         <div><label for="dep">Dépendances (cave, garage…)</label>
           <input id="dep" name="nb_dependances" type="number" min="0" max="5" step="1" value="{{ form.get('nb_dependances', 0) }}"></div>
       </div>
+      <div class="row" id="dpe-fields">
+        <div><label for="dpe">Étiquette DPE <span class="hint">(itération 2)</span></label>
+          <select id="dpe" name="dpe_etiquette">
+            <option value="">Je ne sais pas</option>
+            {% for e in "ABCDEFG" %}<option value="{{ e }}" {% if form.get('dpe_etiquette') == e %}selected{% endif %}>{{ e }}</option>{% endfor %}
+          </select></div>
+        <div><label for="annee">Année de construction <span class="hint">(facultatif)</span></label>
+          <input id="annee" name="annee_construction" type="number" min="1700" max="2027" step="1" placeholder="ex. 1965" value="{{ form.get('annee_construction', '') }}"></div>
+      </div>
       <button type="submit">Estimer le prix</button>
     </form>
 
     <div class="card">
       <h2>Estimation</h2>
       {% if error %}<p class="err">{{ error }}</p>{% endif %}
-      {% if result %}
+      {% if result and result.iteration2 and not result.iteration2.hors_zone %}
+        {% set r2 = result.iteration2 %}
+        <span class="badge">Itération 2 · LightGBM + DPE</span>
+        <div class="price">{{ "{:,.0f}".format(r2.prix_estime).replace(",", " ") }} €</div>
+        <p class="muted">soit {{ "{:,.0f}".format(r2.prix_m2).replace(",", " ") }} €/m² à {{ result.commune }}, prix au {{ r2.prix_a_date }}<br>
+        Fourchette (8 chances sur 10) : {{ "{:,.0f}".format(r2.fourchette[0]).replace(",", " ") }} € –
+        {{ "{:,.0f}".format(r2.fourchette[1]).replace(",", " ") }} €<br>
+        Étiquette DPE : {{ r2.dpe_etiquette or "non renseignée" }}{% if r2.annee_construction %} · construit en {{ r2.annee_construction }}{% endif %}<br>
+        Situé : {% if result.localisation.rue %}{{ result.localisation.rue }}, {{ result.localisation.code_postal }} {{ result.commune }}
+        {% elif result.localisation.precision == 'code postal' %}centre du code postal {{ result.localisation.code_postal }}, {{ result.commune }}
+        {% else %}centre de la commune ({{ result.localisation.code_postal }}) — indiquez la rue pour plus de précision{% endif %}</p>
+        <p class="compare">Pour comparer, modèle {{ result.version }} du pipeline (sans DPE) :
+          <strong>{{ "{:,.0f}".format(result.prix_estime).replace(",", " ") }} €</strong></p>
+      {% elif result %}
+        {% if result.iteration2 and result.iteration2.hors_zone %}<p class="muted">Le modèle de l'itération 2 ne couvre que Limoges et sa couronne : estimation du modèle {{ result.version }}.</p>{% endif %}
         <div class="price">{{ "{:,.0f}".format(result.prix_estime).replace(",", " ") }} €</div>
         <p class="muted">soit {{ "{:,.0f}".format(result.prix_m2).replace(",", " ") }} €/m² à {{ result.commune }}<br>
         Fourchette usuelle : {{ "{:,.0f}".format(result.fourchette[0]).replace(",", " ") }} € –
@@ -105,6 +131,17 @@
           <td class="n">{{ "{:,.0f}".format(m.test.mae).replace(",", " ") }} €</td><td class="n">{{ "%.3f"|format(m.test.r2) }}</td></tr>
         {% endfor %}
       </table>
+      {% if it2 %}
+      <h2 style="margin-top:24px">Itération 2 · appartements</h2>
+      <p class="muted">{{ it2.info.test }}, jamais vues par les modèles :</p>
+      <table>
+        <tr><th>Modèle</th><th class="n">Erreur méd.</th><th class="n">R²</th></tr>
+        {% for c in it2.info.comparaison %}
+        <tr{% if loop.last %} class="best"{% endif %}><td>{{ c.modele }}</td>
+          <td class="n">{{ "%.1f"|format(c.erreur_mediane * 100) }} %</td><td class="n">{{ "%.2f"|format(c.r2) }}</td></tr>
+        {% endfor %}
+      </table>
+      {% endif %}
     </div>
   </div>
 
@@ -122,10 +159,11 @@
   </div>
 </main>
 <script>
-  const terrain = document.getElementById('terrain-field');
+  const terrain = document.getElementById('terrain-field'), dpeFields = document.getElementById('dpe-fields');
   function syncType() {
     const t = document.querySelector('input[name=type_local]:checked').value;
     terrain.hidden = t !== 'Maison';
+    dpeFields.hidden = t !== 'Appartement';
   }
   document.querySelectorAll('input[name=type_local]').forEach(r => r.addEventListener('change', syncType));
   syncType();

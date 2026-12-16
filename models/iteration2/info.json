@@ -1,0 +1,44 @@
+{
+  "date_ref": "2026-06",
+  "communes": 11,
+  "conso_mediane": {
+    "A": 73.2,
+    "B": 129.5,
+    "C": 180.2,
+    "D": 240.4,
+    "E": 327.975,
+    "F": 389.67499999999995,
+    "G": 452.4
+  },
+  "test": "630 ventes d'appartements du 1er semestre 2026, Limoges et sa couronne",
+  "comparaison": [
+    {
+      "modele": "Itération 1 · Lasso",
+      "r2": 0.4993,
+      "erreur_mediane": 0.2094,
+      "mae": 21447.0
+    },
+    {
+      "modele": "Application v001 · gradient boosting",
+      "r2": 0.657,
+      "erreur_mediane": 0.1737,
+      "mae": 18369.0
+    },
+    {
+      "modele": "Itération 2 · LightGBM + DPE",
+      "r2": 0.7237,
+      "erreur_mediane": 0.1551,
+      "mae": 16720.0
+    }
+  ],
+  "couverture_fourchette": 0.76,
+  "params": {
+    "learning_rate": 0.03,
+    "min_child_samples": 10,
+    "n_estimators": 300,
+    "num_leaves": 31,
+    "subsample": 0.8,
+    "subsample_freq": 1
+  },
+  "ventes": 7114
+}

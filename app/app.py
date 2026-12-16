@@ -3,7 +3,7 @@
 - GET  /                     formulaire d'estimation
 - POST /api/predict          API JSON -> prix estimé
 - GET  /api/communes/<code>   codes postaux et rues d'une commune (pour situer le bien)
-- GET  /api/model            version servie + métriques
+- GET  /api/model            version servie + métriques (et modèle de l'itération 2)
 - POST /api/pipeline/run     bouton « Relancer le pipeline » (tâche de fond)
 - GET  /api/pipeline/status  état du dernier run + fin du log
 
@@ -23,7 +23,7 @@ from flask import Flask, abort, jsonify, render_template, request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src import config, registry, streets  # noqa: E402
+from src import config, iteration2, registry, streets  # noqa: E402
 from src.pipeline import run as run_pipeline  # noqa: E402
 
 app = Flask(__name__)
@@ -100,7 +100,7 @@ def predict_one(bundle, payload: dict) -> dict:
     }])
     price = float(bundle.predict(row)[0])
     mape = bundle.metrics[t]["test"]["mape_mediane"]
-    return {
+    out = {
         "prix_estime": round(price, -2),
         "prix_m2": round(price / surface),
         "fourchette": [round(price * (1 - mape), -3), round(price * (1 + mape), -3)],
@@ -110,6 +110,31 @@ def predict_one(bundle, payload: dict) -> dict:
         "version": bundle.version,
         "prix_a_date": bundle.data_info["indice_dernier_trimestre"],
     }
+    if t == "Appartement":
+        out["iteration2"] = predict_iteration2(row, code, payload)
+    return out
+
+
+def predict_iteration2(row: pd.DataFrame, code: str, payload: dict) -> dict | None:
+    """Estimation du modèle de l'itération 2 (appartements de Limoges et sa couronne)."""
+    m = iteration2.load()
+    if m is None:
+        return None
+    if not m.couvre(code):
+        return {"hors_zone": True}
+    etiquette = str(payload.get("dpe_etiquette") or "").strip().upper() or None
+    if etiquette and etiquette not in iteration2.ETIQUETTES:
+        raise ValueError("L'étiquette DPE doit être une lettre de A à G")
+    annee = str(payload.get("annee_construction") or "").strip()
+    annee = float(annee) if annee else None
+    if annee is not None and not 1700 <= annee <= 2027:
+        raise ValueError("L'année de construction doit être comprise entre 1700 et 2027")
+    p = m.predict(row, etiquette, annee)
+    surface = float(row["surface_reelle_bati"].iloc[0])
+    return {"prix_estime": round(p["prix"], -2), "prix_m2": round(p["prix"] / surface),
+            "fourchette": [round(p["bas"], -3), round(p["haut"], -3)],
+            "dpe_etiquette": etiquette, "annee_construction": int(annee) if annee else None,
+            "prix_a_date": m.date_ref, "modele": "LightGBM + DPE (itération 2)"}
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -125,7 +150,7 @@ def index():
         except (ValueError, KeyError) as e:
             error = str(e)
     return render_template("index.html", communes=communes(bundle), result=result,
-                           error=error, form=form, bundle=bundle,
+                           error=error, form=form, bundle=bundle, it2=iteration2.load(),
                            needs_token=bool(ADMIN_TOKEN))
 
 
@@ -163,9 +188,11 @@ def api_model():
     bundle = get_bundle()
     if bundle is None:
         abort(503)
+    it2 = iteration2.load()
     return jsonify({"version": bundle.version, "modeles": bundle.model_names,
                     "metriques_test": {t: m["test"] for t, m in bundle.metrics.items()},
-                    "donnees": bundle.data_info})
+                    "donnees": bundle.data_info,
+                    "iteration2": {"prix_a_date": it2.date_ref, "communes": it2.communes, **it2.info} if it2 else None})
 
 
 @app.post("/api/pipeline/run")

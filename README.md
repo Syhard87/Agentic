@@ -301,3 +301,8 @@ curl localhost:5000/api/pipeline/status        # état + logs du dernier run
 | + périmètre Limoges et couronne | 0,70 | 16,3 % |
 | + DPE | 0,72 | 15,1 % |
 | + règles métier seules pour les valeurs aberrantes | 0,73 | 15,3 % |
+
+Dans l'application : pour un appartement de Limoges ou de sa couronne (11 communes à moins de
+15 km), le prix de l'itération 2 est affiché, avec l'étiquette DPE et l'année de construction
+(facultatives) et une fourchette à 8 chances sur 10 ; le prix du modèle v002 reste affiché pour
+comparer. Le modèle (`models/iteration2/`) se réentraîne avec `make iteration2`.

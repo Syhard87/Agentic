@@ -15,6 +15,9 @@ dpe:                ## Télécharge les DPE ADEME des appartements et les relie 
 	$(PY) scripts/fetch_dpe.py
 	$(PY) scripts/match_dpe.py
 
+iteration2:         ## Entraîne le modèle itération 2 (appartements, LightGBM + DPE) servi par l'app
+	$(PY) scripts/train_iteration2.py
+
 streets:            ## Construit le référentiel des rues (code postal + position) pour l'app
 	$(PY) scripts/build_streets.py
 
