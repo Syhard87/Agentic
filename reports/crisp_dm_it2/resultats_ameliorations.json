@@ -1,0 +1,385 @@
+{
+  "audit": [
+    {
+      "Dimension": "Exactitude",
+      "Règle": "Prix entre 15 000 et 3 000 000 €",
+      "Violations": 46,
+      "Action": "Vente retirée"
+    },
+    {
+      "Dimension": "Exactitude",
+      "Règle": "Prix au m² entre 300 et 12 000 €",
+      "Violations": 6,
+      "Action": "Vente retirée"
+    },
+    {
+      "Dimension": "Exactitude",
+      "Règle": "Prix au m² hors des 1 % extrêmes",
+      "Violations": 147,
+      "Action": "Vente retirée ; autres méthodes comparées en E4"
+    },
+    {
+      "Dimension": "Complétude",
+      "Règle": "Coordonnées GPS renseignées",
+      "Violations": 39,
+      "Action": "Remplacées par le centre de la commune"
+    },
+    {
+      "Dimension": "Complétude",
+      "Règle": "DPE retrouvé pour la vente ou le logement",
+      "Violations": 2618,
+      "Action": "DPE de l'immeuble, sinon valeur manquante"
+    },
+    {
+      "Dimension": "Cohérence",
+      "Règle": "Surface entre 10 et 250 m²",
+      "Violations": 3,
+      "Action": "Vente retirée"
+    },
+    {
+      "Dimension": "Cohérence",
+      "Règle": "Nombre de pièces entre 1 et 12",
+      "Violations": 6,
+      "Action": "Vente retirée"
+    },
+    {
+      "Dimension": "Cohérence",
+      "Règle": "Surface par pièce entre 8 et 80 m²",
+      "Violations": 1,
+      "Action": "Gardées, à surveiller"
+    },
+    {
+      "Dimension": "Actualité",
+      "Règle": "Mois sans aucune vente (07/2021 – 06/2026)",
+      "Violations": 0,
+      "Action": "—"
+    },
+    {
+      "Dimension": "Unicité",
+      "Règle": "Identifiant de vente en double",
+      "Violations": 0,
+      "Action": "—"
+    },
+    {
+      "Dimension": "Unicité",
+      "Règle": "Même date, prix, surface et commune",
+      "Violations": 4,
+      "Action": "Gardées : lots distincts possibles"
+    },
+    {
+      "Dimension": "Pertinence",
+      "Règle": "Ventes d'un seul logement (pas de lot, de local commercial, de VEFA ni d'adjudication)",
+      "Violations": 1534,
+      "Action": "Exclues : hors du besoin métier"
+    }
+  ],
+  "biais": [
+    {
+      "Biais": "Échantillonnage",
+      "Constat": "93% des ventes à Limoges ; 23 communes sur 34 ont moins de 10 ventes",
+      "Atténuation": "Limiter à Limoges et sa couronne (E2)",
+      "Biais résiduel": "Le modèle ne vaut pas pour le rural"
+    },
+    {
+      "Biais": "Non-réponse",
+      "Constat": "GPS manquant : 0.3% à Limoges, 3.2% ailleurs",
+      "Atténuation": "Centre de la commune",
+      "Biais résiduel": "Position moins précise hors Limoges"
+    },
+    {
+      "Biais": "Non-réponse",
+      "Constat": "Sans DPE du logement : 80% des ventes 2021, 26% depuis 2024",
+      "Atténuation": "Valeur manquante gérée par LightGBM",
+      "Biais résiduel": "La base DPE commence en juillet 2021"
+    },
+    {
+      "Biais": "Mesure",
+      "Constat": "DVF ne dit rien de l'état ni de l'énergie du logement",
+      "Atténuation": "Ajout du DPE (E3)",
+      "Biais résiduel": "L'état intérieur reste inconnu"
+    },
+    {
+      "Biais": "Sélection",
+      "Constat": "1534 ventes exclues (plusieurs logements, local commercial, VEFA…)",
+      "Atténuation": "Périmètre écrit dans le rapport",
+      "Biais résiduel": "Pas d'estimation d'immeuble entier"
+    },
+    {
+      "Biais": "Survie",
+      "Constat": "Seuls les biens vendus sont observés",
+      "Atténuation": "Parler de prix de vente, pas de valeur",
+      "Biais résiduel": "Biens invendus absents"
+    },
+    {
+      "Biais": "Confirmation",
+      "Constat": "Risque de garder une étape parce qu'elle améliore le test",
+      "Atténuation": "Décision sur la validation, test utilisé pour mesurer",
+      "Biais résiduel": "—"
+    }
+  ],
+  "perimetre": {
+    "communes": 11,
+    "communes_avec_appartements": 34,
+    "part_ventes": 0.9773,
+    "test": 630,
+    "test_hors_perimetre": 22,
+    "validation": 711
+  },
+  "dpe_niveaux": {
+    "vente": 0.5754,
+    "aucun": 0.1867,
+    "immeuble": 0.1786,
+    "logement": 0.0592
+  },
+  "valeurs_aberrantes": {
+    "Quantiles 1 % – 99 % (itération 1)": {
+      "retirees": 116,
+      "val_rmse_log": 0.2352,
+      "test_r2": 0.719,
+      "test_erreur": 0.1502
+    },
+    "Règles métier seules": {
+      "retirees": 0,
+      "val_rmse_log": 0.2306,
+      "test_r2": 0.728,
+      "test_erreur": 0.1535
+    },
+    "IQR (Tukey, 1,5 × écart interquartile)": {
+      "retirees": 110,
+      "val_rmse_log": 0.2362,
+      "test_r2": 0.7187,
+      "test_erreur": 0.1503
+    },
+    "z-score (|z| ≤ 3)": {
+      "retirees": 49,
+      "val_rmse_log": 0.2367,
+      "test_r2": 0.7154,
+      "test_erreur": 0.1515
+    },
+    "Isolation Forest (2 %)": {
+      "retirees": 115,
+      "val_rmse_log": 0.2357,
+      "test_r2": 0.6887,
+      "test_erreur": 0.1536
+    }
+  },
+  "synthetique_controles": {
+    "ks_par_variable": {
+      "surface_reelle_bati": 0.017,
+      "nombre_pieces_principales": 0.013,
+      "surface_par_piece": 0.019,
+      "nb_dependances": 0.022,
+      "latitude": 0.015,
+      "longitude": 0.018,
+      "n_ventes_commune": 0.006,
+      "mois": 0.1,
+      "dpe_etiquette": 0.016,
+      "dpe_conso": 0.012,
+      "annee_construction": 0.013
+    },
+    "ks_moyen": 0.023,
+    "ecart_moyen_correlations": 0.028,
+    "utilite_r2_val_appris_sur_reel": 0.789,
+    "utilite_r2_val_appris_sur_synthetique": 0.664,
+    "distance_mediane_synthetique_au_reel": 1.194,
+    "distance_mediane_validation_au_train": 0.964,
+    "copies_quasi_exactes": 0
+  },
+  "etapes": [
+    {
+      "étape": "E0",
+      "proposition": "Itération 1 : Lasso",
+      "val_rmse_log": 0.3114,
+      "r2": 0.4993,
+      "erreur_mediane": 0.2094,
+      "rmse": 36386.0,
+      "mae": 21447.0,
+      "gardée": true,
+      "détail": "référence"
+    },
+    {
+      "étape": "E1",
+      "proposition": "LightGBM, sans prix de référence, avec la date",
+      "val_rmse_log": 0.2445,
+      "r2": 0.6943,
+      "erreur_mediane": 0.1668,
+      "rmse": 28434.0,
+      "mae": 17908.0,
+      "gardée": true,
+      "détail": "partie 1"
+    },
+    {
+      "étape": "E2",
+      "proposition": "Limiter à Limoges et sa couronne",
+      "val_rmse_log": 0.2421,
+      "r2": 0.7039,
+      "erreur_mediane": 0.1628,
+      "rmse": 27982.0,
+      "mae": 17644.0,
+      "gardée": true,
+      "détail": "127 ventes de train en moins"
+    },
+    {
+      "étape": "E3",
+      "proposition": "Ajouter le DPE",
+      "val_rmse_log": 0.233,
+      "r2": 0.721,
+      "erreur_mediane": 0.1509,
+      "rmse": 27161.0,
+      "mae": 16826.0,
+      "gardée": true,
+      "détail": "DPE de la vente ou du logement : 63%"
+    },
+    {
+      "étape": "E4",
+      "proposition": "Méthode de valeurs aberrantes",
+      "val_rmse_log": 0.2306,
+      "r2": 0.728,
+      "erreur_mediane": 0.1535,
+      "rmse": 26817.0,
+      "mae": 16714.0,
+      "gardée": true,
+      "détail": "meilleure sur la validation : Règles métier seules"
+    },
+    {
+      "étape": "E5",
+      "proposition": "Ajouter la distance au centre de Limoges",
+      "val_rmse_log": 0.2315,
+      "r2": 0.7166,
+      "erreur_mediane": 0.1566,
+      "rmse": 27376.0,
+      "mae": 16728.0,
+      "gardée": false,
+      "détail": ""
+    },
+    {
+      "étape": "E6",
+      "proposition": "Ajouter 50 % de données synthétiques au train",
+      "val_rmse_log": 0.233,
+      "r2": 0.6906,
+      "erreur_mediane": 0.1575,
+      "rmse": 28605.0,
+      "mae": 17097.0,
+      "gardée": false,
+      "détail": ""
+    }
+  ],
+  "final": {
+    "cols": [
+      "surface_reelle_bati",
+      "nombre_pieces_principales",
+      "surface_par_piece",
+      "nb_dependances",
+      "latitude",
+      "longitude",
+      "n_ventes_commune",
+      "mois",
+      "dpe_etiquette",
+      "dpe_conso",
+      "annee_construction"
+    ],
+    "params": {
+      "learning_rate": 0.03,
+      "min_child_samples": 10,
+      "n_estimators": 300,
+      "num_leaves": 31,
+      "subsample": 0.8,
+      "subsample_freq": 1
+    },
+    "test": {
+      "rmse": 26817.0,
+      "mae": 16714.0,
+      "r2": 0.728,
+      "mape_mediane": 0.1535,
+      "n": 630
+    },
+    "train": 5748,
+    "synthetique": false
+  },
+  "fourchette": {
+    "couverture": 0.762,
+    "largeur_mediane_pct": 0.57,
+    "exemple": {
+      "bas": 58400.0,
+      "estimation": 76000.0,
+      "haut": 102500.0
+    }
+  },
+  "erreur_par_zone": {
+    "Itération 1": {
+      "Couronne": 0.1619,
+      "Limoges 87000": 0.1964,
+      "Limoges 87100": 0.2343,
+      "Limoges 87280": 0.188
+    },
+    "Itération 2": {
+      "Couronne": 0.1057,
+      "Limoges 87000": 0.1568,
+      "Limoges 87100": 0.1499,
+      "Limoges 87280": 0.1277
+    },
+    "ventes": {
+      "Couronne": 19,
+      "Limoges 87000": 439,
+      "Limoges 87100": 169,
+      "Limoges 87280": 3
+    }
+  },
+  "biais_deciles": {
+    "Itération 1": [
+      45.9,
+      25.0,
+      6.7,
+      1.9,
+      -2.1,
+      -7.4,
+      -7.2,
+      -13.0,
+      -19.3,
+      -23.9
+    ],
+    "Itération 2": [
+      22.3,
+      15.7,
+      9.4,
+      1.3,
+      3.8,
+      0.3,
+      -8.4,
+      -14.5,
+      -8.4,
+      -15.0
+    ]
+  },
+  "importance_permutation": {
+    "n_ventes_commune": 0.0007,
+    "dpe_etiquette": 0.0016,
+    "nombre_pieces_principales": 0.0143,
+    "nb_dependances": 0.0154,
+    "surface_par_piece": 0.0158,
+    "dpe_conso": 0.0195,
+    "mois": 0.0251,
+    "annee_construction": 0.0462,
+    "longitude": 0.0518,
+    "latitude": 0.0598,
+    "surface_reelle_bati": 0.352
+  },
+  "effet_etiquette_vs_D": {
+    "A": 7.2,
+    "B": 6.5,
+    "C": 2.6,
+    "D": 0.0,
+    "E": -2.0,
+    "F": -2.8,
+    "G": -6.0
+  },
+  "conso_mediane_par_etiquette": {
+    "A": 73.2,
+    "B": 102.8,
+    "C": 147.1,
+    "D": 203.8,
+    "E": 274.0,
+    "F": 358.8,
+    "G": 458.3
+  }
+}

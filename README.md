@@ -281,3 +281,23 @@ curl localhost:5000/api/model             # version + métriques
 curl -X POST localhost:5000/api/pipeline/run   # relance le pipeline
 curl localhost:5000/api/pipeline/status        # état + logs du dernier run
 ```
+
+## CRISP-DM — itération 2 (appartements)
+
+- `notebooks/crisp_dm_iteration2_appartements.ipynb` : retrait des prix de référence, ajout de la
+  date de vente, comparaison de la famille des arbres de décision (arbre, Random Forest,
+  Gradient Boosting, XGBoost, LightGBM), découpage train / validation / test dans le temps
+  (test : 1er semestre 2026).
+- `notebooks/crisp_dm_iteration2_ameliorations.ipynb` : audit qualité, biais, puis les propositions
+  une à une (périmètre Limoges + couronne, DPE, valeurs aberrantes, distance au centre, données
+  synthétiques), fourchette de prix et interprétation. Résultats dans `reports/crisp_dm_it2/`.
+- DPE : `make dpe` télécharge les DPE de l'ADEME (data.ademe.fr) et les relie aux ventes par
+  l'adresse ; le résultat, sans adresse, est dans `data/external/dpe_appartements_ventes.csv`.
+
+| Étape (test 1er semestre 2026, Limoges + couronne) | R² | Erreur médiane |
+|---|---|---|
+| Itération 1 : Lasso | 0,50 | 20,9 % |
+| LightGBM, sans prix de référence, avec la date | 0,69 | 16,7 % |
+| + périmètre Limoges et couronne | 0,70 | 16,3 % |
+| + DPE | 0,72 | 15,1 % |
+| + règles métier seules pour les valeurs aberrantes | 0,73 | 15,3 % |
